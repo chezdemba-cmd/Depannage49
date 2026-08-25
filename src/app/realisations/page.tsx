@@ -12,25 +12,25 @@ const realisations = [
     title: "Rénovation de tableau électrique",
     category: "Électricité",
     description: "Mise aux normes complète d'un tableau électrique pour un appartement ancien à Angers.",
-    image: "/rea_electricite.png",
+    image: "/rea_electricite.webp",
   },
   {
     title: "Installation climatisation réversible",
     category: "Climatisation",
     description: "Pose d'un système multi-split dans des bureaux d'entreprise.",
-    image: "/rea_clim.png",
+    image: "/rea_clim.webp",
   },
   {
     title: "Remplacement chauffe-eau",
     category: "Plomberie",
     description: "Intervention d'urgence suite à une fuite sur un chauffe-eau de 200L.",
-    image: "/rea_plomberie.png",
+    image: "/rea_plomberie.webp",
   },
   {
     title: "Sécurisation suite effraction",
     category: "Serrurerie",
     description: "Remplacement de serrure 3 points et pose de blindage sur porte palière.",
-    image: "/rea_serrurerie.png",
+    image: "/rea_serrurerie.webp",
   },
 ];
 
