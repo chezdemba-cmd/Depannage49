@@ -66,6 +66,9 @@ export default async function VilleDetailPage({ params }: Props) {
           <p className="text-lg text-slate-600">
             Dépannage 49 est votre partenaire de confiance pour tous vos travaux de plomberie, électricité, chauffage, climatisation, serrurerie et vitrerie à <strong>{ville.name}</strong> et ses environs. Nos équipes interviennent rapidement 7j/7 pour sécuriser vos installations.
           </p>
+          <p className="text-base text-slate-500 mt-6">
+            {ville.context}
+          </p>
         </div>
       </div>
 
