@@ -166,6 +166,7 @@ export function Header() {
                 />
                 <button
                   onClick={() => setMobileMenuOpen(false)}
+                  aria-label="Fermer le menu"
                   className="p-2 text-slate-500 hover:text-slate-800"
                 >
                   <X className="h-6 w-6" />

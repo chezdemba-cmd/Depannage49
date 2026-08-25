@@ -1,26 +1,33 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function QuoteModal() {
   const [isOpen, setIsOpen] = useState(false);
   const [origin, setOrigin] = useState("");
+  const panelRef = useRef<HTMLDivElement>(null);
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const initOrigin = () => setOrigin(window.location.origin);
     initOrigin();
     const handleHashChange = () => {
       if (window.location.hash === "#devis") {
+        lastFocusedRef.current = document.activeElement as HTMLElement;
         setIsOpen(true);
         document.body.style.overflow = "hidden"; // Prevent scrolling behind modal
       } else {
         setIsOpen(false);
         document.body.style.overflow = "unset";
+        lastFocusedRef.current?.focus();
       }
     };
 
@@ -31,6 +38,7 @@ export function QuoteModal() {
       const target = e.target as HTMLElement;
       const link = target.closest("a");
       if (link && link.getAttribute("href")?.includes("#devis")) {
+        lastFocusedRef.current = target;
         setIsOpen(true);
         document.body.style.overflow = "hidden";
       }
@@ -44,26 +52,62 @@ export function QuoteModal() {
     };
   }, []);
 
-  if (!isOpen) return null;
-
   const closeModal = () => {
     window.location.hash = "";
   };
 
+  // Focus trap + Escape-to-close, active only while the modal is open.
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const panel = panelRef.current;
+    const focusables = panel?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+    focusables?.[0]?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        closeModal();
+        return;
+      }
+      if (e.key !== "Tab" || !focusables || focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div 
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="quote-modal-title"
         className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden relative max-h-[90vh] flex flex-col animate-in zoom-in-95 duration-200"
       >
-        <button 
+        <button
           onClick={closeModal}
+          aria-label="Fermer"
           className="absolute top-4 right-4 p-2 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-600 transition-colors z-10"
         >
           <X className="w-6 h-6" />
         </button>
-        
+
         <div className="p-8 md:p-10 overflow-y-auto">
-          <h2 className="text-3xl font-bold font-heading text-primary mb-2">Demande de devis</h2>
+          <h2 id="quote-modal-title" className="text-3xl font-bold font-heading text-primary mb-2">Demande de devis</h2>
           <p className="text-slate-500 mb-8">
             Remplissez ce formulaire. Votre demande sera envoyée directement sur notre boîte e-mail.
           </p>
