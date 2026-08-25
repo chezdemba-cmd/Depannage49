@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { getActualitesList } from "@/data/actualites";
 import Link from "next/link";
+import Image from "next/image";
 import { Calendar, ChevronRight } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -25,7 +26,7 @@ export default function ActualitesPage() {
               Conseils & Actualités
             </h1>
             <p className="text-xl text-slate-600">
-              Retrouvez nos conseils d'experts pour l'entretien de votre logement et les dernières actualités de notre entreprise multiservices.
+              Retrouvez nos conseils d&apos;experts pour l&apos;entretien de votre logement et les dernières actualités de notre entreprise multiservices.
             </p>
           </div>
 
@@ -34,10 +35,12 @@ export default function ActualitesPage() {
               <div key={article.slug} className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col md:flex-row group hover:shadow-md transition-shadow">
                 {article.imageUrl && (
                   <div className="w-full md:w-2/5 h-64 md:h-auto overflow-hidden relative shrink-0">
-                    <img 
-                      src={article.imageUrl} 
+                    <Image
+                      src={article.imageUrl}
                       alt={article.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      fill
+                      sizes="(min-width: 768px) 40vw, 100vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
                 )}
@@ -61,7 +64,7 @@ export default function ActualitesPage() {
                     href={`/actualites/${article.slug}`}
                     className="inline-flex items-center text-secondary font-medium hover:text-secondary/80 mt-auto"
                   >
-                    Lire l'article complet
+                    Lire l&apos;article complet
                     <ChevronRight className="w-4 h-4 ml-1" />
                   </Link>
                 </div>

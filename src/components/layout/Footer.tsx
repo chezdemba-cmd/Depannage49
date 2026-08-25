@@ -108,7 +108,7 @@ export function Footer() {
 
           {/* Villes */}
           <div>
-            <h3 className="text-lg font-heading font-semibold mb-6">Zones d'intervention</h3>
+            <h3 className="text-lg font-heading font-semibold mb-6">Zones d&apos;intervention</h3>
             <ul className="space-y-3">
               <li><Link href="/villes/angers" className="text-primary-foreground/80 hover:text-secondary hover:pl-2 transition-all">Angers</Link></li>
               <li><Link href="/villes/cholet" className="text-primary-foreground/80 hover:text-secondary hover:pl-2 transition-all">Cholet</Link></li>

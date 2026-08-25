@@ -9,6 +9,10 @@ type Props = {
   params: Promise<{ ville: string }>;
 };
 
+export function generateStaticParams() {
+  return Object.keys(villesData).map((ville) => ({ ville }));
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const resolvedParams = await params;
   const ville = villesData[resolvedParams.ville];
@@ -57,7 +61,7 @@ export default async function VilleDetailPage({ params }: Props) {
       <div className="py-12 bg-slate-50">
         <div className="container mx-auto px-4 md:px-6 text-center max-w-3xl">
           <h2 className="text-3xl font-bold font-heading text-primary mb-6">
-            Dépannage d'urgence & Maintenance technique
+            Dépannage d&apos;urgence & Maintenance technique
           </h2>
           <p className="text-lg text-slate-600">
             Dépannage 49 est votre partenaire de confiance pour tous vos travaux de plomberie, électricité, chauffage, climatisation, serrurerie et vitrerie à <strong>{ville.name}</strong> et ses environs. Nos équipes interviennent rapidement 7j/7 pour sécuriser vos installations.

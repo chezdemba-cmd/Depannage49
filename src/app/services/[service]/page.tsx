@@ -9,6 +9,10 @@ type Props = {
   params: Promise<{ service: string }>;
 };
 
+export function generateStaticParams() {
+  return Object.keys(servicesData).map((service) => ({ service }));
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const resolvedParams = await params;
   const service = servicesData[resolvedParams.service];
