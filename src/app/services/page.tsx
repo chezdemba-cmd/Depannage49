@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/services" },
   title: "Nos Services | DÉPANNAGE 49",
   description: "Découvrez toutes nos expertises techniques : plomberie, électricité, chauffage, climatisation, serrurerie, vitrerie et éclairage dans le 49.",
 };

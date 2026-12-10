@@ -3,6 +3,7 @@ import { ContactCTA } from "@/components/sections/ContactCTA";
 import { Star, Quote } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/temoignages" },
   title: "Avis Clients | DÉPANNAGE 49",
   description: "Consultez les témoignages de nos clients satisfaits par nos services de dépannage dans le Maine-et-Loire.",
 };

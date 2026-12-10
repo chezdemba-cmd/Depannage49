@@ -3,6 +3,7 @@ import { Features } from "@/components/sections/Features";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/pourquoi-nous" },
   title: "Pourquoi Choisir DÉPANNAGE 49 ?",
   description: "Réactivité, disponibilité, transparence et qualité. Découvrez pourquoi les particuliers et professionnels nous font confiance dans le Maine-et-Loire.",
 };

@@ -6,6 +6,7 @@ import { ContactCTA } from "@/components/sections/ContactCTA";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/" },
   title: "DÉPANNAGE 49 | Entreprise multiservices de maintenance technique à Angers",
   description: "Dépannage 49, votre entreprise multiservices de maintenance technique dans le Maine-et-Loire (49). Interventions d'urgence 7j/7 et travaux d'installation (plomberie, électricité, etc.). Devis gratuit.",
   openGraph: {

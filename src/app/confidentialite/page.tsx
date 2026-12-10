@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/confidentialite" },
   title: "Politique de Confidentialité | DÉPANNAGE 49",
   description: "Politique de confidentialité et protection des données personnelles de DÉPANNAGE 49.",
 };

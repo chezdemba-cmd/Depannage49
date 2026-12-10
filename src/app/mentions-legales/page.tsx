@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/mentions-legales" },
   title: "Mentions Légales | DÉPANNAGE 49",
   description: "Mentions légales du site DÉPANNAGE 49, intervenant dans le Maine-et-Loire.",
 };

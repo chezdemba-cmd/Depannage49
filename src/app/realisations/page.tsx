@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/realisations" },
   title: "Nos Réalisations | DÉPANNAGE 49",
   description: "Découvrez nos chantiers et interventions techniques : plomberie, électricité, chauffage, climatisation en images.",
 };

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Calendar, ChevronRight } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/actualites" },
   title: "Conseils & Actualités | DÉPANNAGE 49 Angers",
   description: "Découvrez tous nos conseils et actualités sur la plomberie, l'électricité, le chauffage et la sécurité. Dépannage 49, votre expert maintenance à Angers.",
   openGraph: {

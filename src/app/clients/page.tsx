@@ -3,6 +3,7 @@ import { Building2, Home, Building, Utensils, Key, Landmark } from "lucide-react
 import { ContactCTA } from "@/components/sections/ContactCTA";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/clients" },
   title: "Nos Clients | DÉPANNAGE 49",
   description: "Solutions sur-mesure pour particuliers, professionnels, agences immobilières, syndics, commerces, hôtels et conciergeries Airbnb dans le 49.",
 };

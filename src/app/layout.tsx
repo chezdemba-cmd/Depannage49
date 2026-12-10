@@ -49,6 +49,7 @@ export default function RootLayout({
             __html: JSON.stringify({
               '@context': 'https://schema.org',
               '@type': 'LocalBusiness',
+              '@id': 'https://depannage49.com/#business',
               name: 'DÉPANNAGE 49',
               url: 'https://depannage49.com',
               telephone: '+33759046370',

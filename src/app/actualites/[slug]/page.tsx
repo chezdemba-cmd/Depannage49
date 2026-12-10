@@ -48,6 +48,23 @@ export default async function ActualiteDetailPage({ params }: Props) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Article',
+            headline: article.title,
+            description: article.description,
+            datePublished: article.date,
+            dateModified: article.date,
+            author: { '@type': 'Organization', name: 'DÉPANNAGE 49' },
+            publisher: { '@type': 'Organization', name: 'DÉPANNAGE 49' },
+            mainEntityOfPage: `https://depannage49.com/actualites/${resolvedParams.slug}`,
+            ...(article.imageUrl ? { image: `https://depannage49.com${article.imageUrl}` } : {}),
+          }),
+        }}
+      />
       <div className="py-16 md:py-24 bg-primary text-white">
         <div className="container mx-auto px-4 md:px-6">
           <div className="max-w-4xl mx-auto">

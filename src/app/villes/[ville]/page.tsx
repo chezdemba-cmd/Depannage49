@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return {
+    alternates: { canonical: `/villes/${resolvedParams.ville}` },
     title: ville.seoTitle,
     description: ville.seoDescription,
     openGraph: {

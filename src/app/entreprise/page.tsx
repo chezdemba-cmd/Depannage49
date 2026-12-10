@@ -4,6 +4,7 @@ import { CheckCircle2, Target, Heart, Shield } from "lucide-react";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/entreprise" },
   title: "L'Entreprise | DÉPANNAGE 49",
   description: "Découvrez notre vision, notre mission et nos valeurs. DÉPANNAGE 49, votre partenaire technique de proximité dans le Maine-et-Loire.",
 };

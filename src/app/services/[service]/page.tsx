@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return {
+    alternates: { canonical: `/services/${resolvedParams.service}` },
     title: service.seoTitle || `${service.title} - Intervention & Dépannage | DÉPANNAGE 49`,
     description: service.seoDescription || service.description,
     openGraph: {
@@ -42,6 +43,20 @@ export default async function ServiceDetailPage({ params }: Props) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Service',
+            name: service.title,
+            description: service.seoDescription || service.description,
+            url: `https://depannage49.com/services/${resolvedParams.service}`,
+            provider: { '@id': 'https://depannage49.com/#business' },
+            areaServed: { '@type': 'AdministrativeArea', name: 'Maine-et-Loire' },
+          }),
+        }}
+      />
       <div className="py-16 md:py-24 bg-primary text-white">
         <div className="container mx-auto px-4 md:px-6">
           <div className="max-w-5xl mx-auto">
