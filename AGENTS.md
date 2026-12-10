@@ -7,3 +7,10 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Architecture rules
+
+- `src/app` composes routes and imports modules only through their `index.ts` public entry point.
+- `src/modules/<domain>` owns its data and domain components; it must not import another domain directly.
+- `src/components/ui`, `src/components/layout` and `src/lib` are shared layers and must not import module internals.
+- Run `npm run check` before committing. It validates module boundaries, lint and TypeScript.

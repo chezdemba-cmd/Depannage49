@@ -7,16 +7,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { Menu, X, Phone, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
+import { getServicesList } from "@/modules/services";
 
-const services = [
-  { name: "Plomberie", href: "/services/plomberie" },
-  { name: "Électricité", href: "/services/electricite" },
-  { name: "Chauffage", href: "/services/chauffage" },
-  { name: "Climatisation", href: "/services/climatisation" },
-  { name: "Serrurerie", href: "/services/serrurerie" },
-  { name: "Vitrerie", href: "/services/vitrerie" },
-  { name: "Éclairage Public", href: "/services/eclairage" },
-];
+const services = getServicesList();
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -72,11 +65,11 @@ export function Header() {
               <div className="absolute top-full left-0 mt-2 w-48 bg-white rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 border border-slate-100 py-2">
                 {services.map((service) => (
                   <Link
-                    key={service.name}
-                    href={service.href}
+                    key={service.id}
+                    href={`/services/${service.id}`}
                     className="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-primary transition-colors"
                   >
-                    {service.name}
+                    {service.title}
                   </Link>
                 ))}
               </div>
@@ -211,12 +204,12 @@ export function Header() {
                         >
                           {services.map((service) => (
                             <Link
-                              key={service.name}
-                              href={service.href}
+                              key={service.id}
+                              href={`/services/${service.id}`}
                               onClick={() => setMobileMenuOpen(false)}
                               className="text-slate-600 py-1"
                             >
-                              {service.name}
+                              {service.title}
                             </Link>
                           ))}
                         </motion.div>

@@ -1,5 +1,5 @@
 import { Hero } from "@/components/sections/Hero";
-import { ServicesOverview } from "@/components/sections/ServicesOverview";
+import { ServicesOverview } from "@/modules/services";
 import { Features } from "@/components/sections/Features";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 

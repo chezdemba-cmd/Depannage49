@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { villesData } from "@/modules/villes";
 import { notFound } from "next/navigation";
 import { ContactCTA } from "@/components/sections/ContactCTA";
-import { ServicesOverview } from "@/components/sections/ServicesOverview";
+import { ServicesOverview } from "@/modules/services";
 import { MapPin } from "lucide-react";
 
 type Props = {
