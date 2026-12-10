@@ -15,6 +15,9 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://depannage49.com'),
+  alternates: {
+    canonical: '/',
+  },
   title: {
     default: "DÉPANNAGE 49 | Entreprise multiservices de maintenance technique à Angers",
     template: "%s | DÉPANNAGE 49"
@@ -52,6 +55,28 @@ export default function RootLayout({
       className={`${inter.variable} ${poppins.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'LocalBusiness',
+              name: 'DÉPANNAGE 49',
+              url: 'https://depannage49.com',
+              telephone: '+33759046370',
+              email: '49depannage@gmail.com',
+              address: {
+                '@type': 'PostalAddress',
+                streetAddress: 'Place Jean Vilar',
+                postalCode: '49000',
+                addressLocality: 'Angers',
+                addressCountry: 'FR',
+              },
+              areaServed: 'Maine-et-Loire',
+              priceRange: '€€',
+            }),
+          }}
+        />
         <Header />
         <main className="flex-1 mt-[80px]">
           {children}

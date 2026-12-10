@@ -6,6 +6,13 @@ import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Contact | DÉPANNAGE 49",
+  description: "Contactez DÉPANNAGE 49 pour une urgence ou un devis de plomberie, électricité, chauffage, climatisation, serrurerie ou vitrerie à Angers et dans le Maine-et-Loire.",
+  alternates: { canonical: "/contact" },
+};
 
 export default function ContactPage() {
   return (

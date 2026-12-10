@@ -25,10 +25,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: article.seoTitle,
     description: article.seoDescription,
+    alternates: {
+      canonical: `/actualites/${resolvedParams.slug}`,
+    },
     openGraph: {
       title: article.seoTitle,
       description: article.seoDescription,
       url: `https://depannage49.com/actualites/${resolvedParams.slug}`,
+      type: "article",
       ...(article.imageUrl ? { images: [{ url: `https://depannage49.com${article.imageUrl}` }] } : {})
     }
   };
