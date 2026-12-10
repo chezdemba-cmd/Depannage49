@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { getServicesList } from "@/data/services";
+import { getServicesList } from "@/modules/services";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { ContactCTA } from "@/components/sections/ContactCTA";

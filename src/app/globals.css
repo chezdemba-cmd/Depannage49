@@ -45,6 +45,9 @@
 }
 
 :root {
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-heading: Arial, Helvetica, sans-serif;
+  --font-mono: Consolas, monospace;
   --background: #ffffff;
   --foreground: #020817;
   --card: #ffffff;

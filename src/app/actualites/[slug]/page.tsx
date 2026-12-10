@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { actualitesData } from "@/data/actualites";
+import { actualitesData } from "@/modules/actualites";
 import { notFound } from "next/navigation";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 import { Calendar, ArrowLeft } from "lucide-react";

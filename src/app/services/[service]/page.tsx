@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { servicesData } from "@/data/services";
+import { servicesData } from "@/modules/services";
 import { notFound } from "next/navigation";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 import { CheckCircle2 } from "lucide-react";

@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { getActualitesList } from "@/data/actualites";
+import { getActualitesList } from "@/modules/actualites";
 import Link from "next/link";
 import Image from "next/image";
 import { Calendar, ChevronRight } from "lucide-react";

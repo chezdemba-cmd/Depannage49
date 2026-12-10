@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next';
-import { villesData } from '@/data/villes';
-import { servicesData } from '@/data/services';
-import { actualitesData } from '@/data/actualites';
+import { villesData } from '@/modules/villes';
+import { servicesData } from '@/modules/services';
+import { actualitesData } from '@/modules/actualites';
 
 const baseUrl = 'https://depannage49.com';
 

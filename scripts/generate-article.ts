@@ -34,7 +34,7 @@ async function generateArticle() {
 
   try {
     // 1. Lire l'historique pour garantir l'unicité
-    const actualitesPath = path.join(process.cwd(), 'src', 'data', 'actualites.ts');
+    const actualitesPath = path.join(process.cwd(), 'src', 'modules', 'actualites', 'data.ts');
     let actualitesFile = await fs.readFile(actualitesPath, 'utf8');
     const existingTitles = [...actualitesFile.matchAll(/title:\s*"([^"]+)"/g)].map(m => m[1]);
     
@@ -128,7 +128,7 @@ async function generateArticle() {
 
     await fs.writeFile(actualitesPath, newContent, 'utf8');
     
-    console.log("Fichier src/data/actualites.ts mis à jour avec succès ! L'article est maintenant publié sur le site.");
+    console.log("Fichier src/modules/actualites/data.ts mis à jour avec succès ! L'article est maintenant publié sur le site.");
 
     // --- PARTAGE VIA MAKE.COM (WEBHOOK) ---
     const articleUrl = `https://depannage49.com/actualites/${slug}`;

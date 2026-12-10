@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { villesData } from "@/data/villes";
+import { villesData } from "@/modules/villes";
 import { notFound } from "next/navigation";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 import { ServicesOverview } from "@/components/sections/ServicesOverview";
