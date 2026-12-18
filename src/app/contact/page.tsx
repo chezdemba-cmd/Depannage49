@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { QuoteEmailButton } from "@/modules/contact";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -164,6 +165,7 @@ export default function ContactPage() {
                   <Button type="submit" className="w-full h-12 bg-primary hover:bg-primary/90 text-white text-lg">
                     Envoyer ma demande
                   </Button>
+                  <QuoteEmailButton />
                 </form>
               </div>
             </div>

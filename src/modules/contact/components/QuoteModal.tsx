@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { QuoteEmailButton } from "./QuoteEmailButton";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -109,7 +110,7 @@ export function QuoteModal() {
         <div className="p-8 md:p-10 overflow-y-auto">
           <h2 id="quote-modal-title" className="text-3xl font-bold font-heading text-primary mb-2">Demande de devis</h2>
           <p className="text-slate-500 mb-8">
-            Remplissez ce formulaire. Votre demande sera envoyée directement sur notre boîte e-mail.
+            Remplissez les champs puis choisissez l’envoi en ligne ou par e-mail.
           </p>
           
           <form action="https://formsubmit.co/49depannage@gmail.com" method="POST" className="space-y-6">
@@ -176,6 +177,7 @@ export function QuoteModal() {
             <Button type="submit" className="w-full h-12 bg-primary hover:bg-primary/90 text-white text-lg font-semibold">
               Envoyer ma demande
             </Button>
+            <QuoteEmailButton />
           </form>
         </div>
       </div>
