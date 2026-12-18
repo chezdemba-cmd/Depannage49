@@ -2,47 +2,88 @@ name: Generate Auto Article
 
 on:
   schedule:
-    - cron: '0 8 * * 1' # Tous les lundis à 08:00 UTC
-  workflow_dispatch: # Permet de lancer le script manuellement depuis GitHub
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Générer et publier un article réel (API payante)
+        type: boolean
+        default: false
+
+concurrency:
+  group: depannage49-weekly-article
+  cancel-in-progress: false
+
+permissions: {}
 
 jobs:
   generate:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    env:
+      PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: '20'
-          cache: 'npm'
+          persist-credentials: false
 
-      - name: Install dependencies
-        run: npm ci
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
 
-      - name: Validate architecture
-        run: npm run check
+      - run: npm ci
+      - run: npm run check
+      - name: Tester la génération hors ligne
+        run: node --import tsx --test scripts/article.test.ts
 
-      - name: Run article generation script
-        run: npx tsx scripts/generate-article.ts
+      - name: Générer le nouvel article
+        if: env.PUBLISH == 'true'
+        run: npx --no-install tsx scripts/generate-article.ts
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          MAKE_WEBHOOK_URL: ${{ secrets.MAKE_WEBHOOK_URL }}
 
-      - name: Commit and Push changes
+      - name: Vérifier les changements avant publication
+        if: env.PUBLISH == 'true'
         run: |
-          git config --global user.name "GitHub Actions Bot"
-          git config --global user.email "actions@github.com"
-          git add src/modules/actualites/data.ts public/images/actualites/
-          git commit -m "chore: ajout d'un article automatique" || echo "Pas de changement à commiter"
-          git push origin main
+          set -euo pipefail
+          if git diff --quiet -- src/modules/actualites/data.ts; then
+            echo "Aucun nouvel article, arrêt de la publication."
+            exit 1
+          fi
+          npm run check
+          npm run build
+          git add -- src/modules/actualites/data.ts public/images/actualites/
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: publier un nouvel article Dépannage 49"
 
-      - name: Wait for Vercel deployment
-        run: sleep 60
-
-      - name: Trigger Webhook
-        run: npx tsx scripts/trigger-make.ts
+      - name: Vérifier les droits ou publier sur main
         env:
-          MAKE_WEBHOOK_URL: ${{ secrets.MAKE_WEBHOOK_URL }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          if [[ "$PUBLISH" == "true" ]]; then
+            git push origin HEAD:refs/heads/main
+          else
+            git push --dry-run origin HEAD:refs/heads/main
+          fi
+
+      - name: Vérifier la mise en ligne sur Hostinger
+        if: env.PUBLISH == 'true'
+        run: |
+          set -euo pipefail
+          for attempt in {1..30}; do
+            if [[ "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$ARTICLE_URL")" == 200 ]]; then
+              echo "Article accessible sur le site."
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "Article enregistré dans GitHub mais indisponible sur le site."
+          exit 1

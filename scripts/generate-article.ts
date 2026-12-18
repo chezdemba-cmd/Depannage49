@@ -3,25 +3,10 @@ import path from 'path';
 import * as dotenv from 'dotenv';
 dotenv.config({ path: '.env.local' });
 import OpenAI from 'openai';
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+import { actualitesData } from '../src/modules/actualites';
+import { addArticle, prepareArticle } from './article';
 
 const CATEGORIES = ["Plomberie", "Électricité", "Chauffage & Clim", "Vitrerie", "Serrurerie"];
-
-// Fonction pour créer un slug à partir du titre
-function slugify(text: string) {
-  return text
-    .toString()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, '-')
-    .replace(/[^\w-]+/g, '')
-    .replace(/--+/g, '-');
-}
 
 async function generateArticle() {
   if (!process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY === 'votre_cle_api_ici') {
@@ -29,15 +14,16 @@ async function generateArticle() {
     process.exit(1);
   }
 
+  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
   const category = CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
   console.log(`Génération d'un article pour la catégorie : ${category}...`);
 
   try {
     // 1. Lire l'historique pour garantir l'unicité
     const actualitesPath = path.join(process.cwd(), 'src', 'modules', 'actualites', 'data.ts');
-    let actualitesFile = await fs.readFile(actualitesPath, 'utf8');
-    const existingTitles = [...actualitesFile.matchAll(/title:\s*"([^"]+)"/g)].map(m => m[1]);
-    
+    const source = await fs.readFile(actualitesPath, 'utf8');
+    const existingTitles = Object.values(actualitesData).map(article => article.title);
+
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       messages: [
@@ -45,10 +31,10 @@ async function generateArticle() {
           role: "system",
           content: `Tu es un expert en maintenance de bâtiment (plombier, électricien, chauffagiste, vitrier, serrurier) travaillant pour l'entreprise "Dépannage 49" située à Angers et ses alentours.
           Tu dois rédiger un article de blog/conseil de haute qualité, clair, instructif et professionnel pour la catégorie "${category}".
-          
+
           RÈGLE ABSOLUE D'UNICITÉ : Voici les titres des articles DÉJÀ publiés sur le site : [${existingTitles.join(' | ')}].
           Tu dois OBLIGATOIREMENT choisir un sujet 100% INÉDIT qui ne répète pas ces thèmes. Trouve un nouvel angle, un nouveau problème courant ou un nouveau conseil.
-          
+
           L'article doit être divisé en paragraphes clairs.
           Génère le résultat au format JSON avec les clés suivantes :
           - title (titre accrocheur et utile pour le lecteur)
@@ -65,27 +51,30 @@ async function generateArticle() {
     const responseContent = completion.choices[0].message.content;
     if (!responseContent) throw new Error("Réponse vide de l'IA");
 
-    const articleData = JSON.parse(responseContent);
-    const slug = slugify(articleData.title);
+    const articleData = prepareArticle(JSON.parse(responseContent), actualitesData);
+    const { slug } = articleData;
     const date = new Date().toISOString().split('T')[0]; // Date du jour (YYYY-MM-DD)
 
     console.log(`Texte généré avec succès : "${articleData.title}"`);
-    console.log("Génération de l'image d'illustration en cours (DALL-E 3)...");
+    console.log("Génération de l'image d'illustration en cours...");
 
     // 2. Générer l'image
     let imageUrl = "";
     try {
       const prompt = encodeURIComponent(`A professional, highly realistic photograph illustrating: ${articleData.title}. Maintenance and repair business context. No text in the image.`);
       const tempUrl = `https://image.pollinations.ai/prompt/${prompt}?width=1024&height=1024&nologo=true`;
-      
+
       console.log("Téléchargement de l'image...");
-      const imgResponse = await fetch(tempUrl);
+      const imgResponse = await fetch(tempUrl, { signal: AbortSignal.timeout(30000) });
       if (!imgResponse.ok) throw new Error("Erreur de téléchargement");
-      const imgBuffer = await imgResponse.arrayBuffer();
-      
-      const localPath = `/images/actualites/${slug}.png`;
-      const absolutePath = path.join(process.cwd(), 'public', 'images', 'actualites', `${slug}.png`);
-      await fs.writeFile(absolutePath, Buffer.from(imgBuffer));
+      const imgBuffer = Buffer.from(await imgResponse.arrayBuffer());
+      const ext = imgBuffer.subarray(0, 8).toString("hex") === "89504e470d0a1a0a" ? "png"
+        : imgBuffer.subarray(0, 3).toString("hex") === "ffd8ff" ? "jpg" : null;
+      if (!ext || imgBuffer.length > 8 * 1024 * 1024) throw new Error("Illustration non valide");
+      const localPath = `/images/actualites/${slug}.${ext}`;
+      const absolutePath = path.join(process.cwd(), 'public', localPath);
+      await fs.mkdir(path.dirname(absolutePath), { recursive: true });
+      await fs.writeFile(absolutePath, imgBuffer, { flag: 'wx' });
       imageUrl = localPath;
       console.log("Image générée et sauvegardée localement avec succès !");
     } catch (imgError) {
@@ -93,59 +82,16 @@ async function generateArticle() {
       // On continue même sans image
     }
 
-    const newArticle = {
-      slug,
-      title: articleData.title,
-      description: articleData.description,
-      date,
-      category,
-      content: articleData.content,
-      seoTitle: articleData.seoTitle,
-      seoDescription: articleData.seoDescription,
-      imageUrl,
-    };
-
-    console.log(`Article généré avec succès : "${newArticle.title}"`);
-
-    // Mise à jour du fichier actualites.ts
-    actualitesFile = await fs.readFile(actualitesPath, 'utf8');
-
-    // On cherche la fin de l'objet actualitesData
-    const insertPosition = actualitesFile.lastIndexOf('};');
-    
-    if (insertPosition === -1) {
-      throw new Error("Impossible de trouver la fin de l'objet actualitesData dans le fichier.");
+    const newArticle = { ...articleData, date, category, imageUrl };
+    await fs.writeFile(actualitesPath, addArticle(source, newArticle), 'utf8');
+    const url = `https://www.depannage49.com/actualites/${slug}`;
+    if (process.env.GITHUB_ENV) {
+      await fs.appendFile(process.env.GITHUB_ENV, `ARTICLE_URL=${url}\n`, 'utf8');
     }
-
-    // On vérifie s'il faut ajouter une virgule avant le nouvel élément
-    const textBefore = actualitesFile.substring(0, insertPosition).trimEnd();
-    const needsComma = !textBefore.endsWith(',');
-    
-    // On formate le nouvel article en chaîne TypeScript
-    const articleString = `\n  "${slug}": ${JSON.stringify(newArticle, null, 4).replace(/\n/g, '\n  ')}`;
-    
-    const newContent = textBefore + (needsComma ? ',' : '') + articleString + '\n' + actualitesFile.substring(insertPosition);
-
-    await fs.writeFile(actualitesPath, newContent, 'utf8');
-    
-    console.log("Fichier src/modules/actualites/data.ts mis à jour avec succès ! L'article est maintenant publié sur le site.");
-
-    // --- PARTAGE VIA MAKE.COM (WEBHOOK) ---
-    const articleUrl = `https://depannage49.com/actualites/${slug}`;
-    const message = `✨ Nouvel article ! ✨\n\n${newArticle.title}\n\n${newArticle.description}\n\n👉 Lisez tous nos conseils ici : ${articleUrl}`;
-    
-    const payload = {
-      title: newArticle.title,
-      message: message,
-      url: articleUrl,
-      imageUrl: newArticle.imageUrl
-    };
-    
-    await fs.writeFile(path.join(process.cwd(), 'latest_article.json'), JSON.stringify(payload, null, 2));
-    console.log("Fichier latest_article.json créé. Le webhook sera déclenché après le déploiement.");
-
+    console.log("Article prêt pour validation", url);
   } catch (error) {
-    console.error("Erreur lors de la génération de l'article :", error);
+    console.error("Échec de la génération", error instanceof Error ? error.message : "erreur inconnue");
+    process.exitCode = 1;
   }
 }
 
