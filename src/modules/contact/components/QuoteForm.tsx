@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -10,15 +10,21 @@ import { quoteEndpoint, quoteSubject, sendQuote, type QuoteResult, type QuoteSou
 
 const services = ["Plomberie", "Électricité", "Chauffage / Climatisation", "Serrurerie", "Vitrerie", "Autre"];
 
+// Avant le chargement de React, un envoi natif ferait quitter la page au client.
+const subscribe = () => () => {};
+const inBrowser = () => true;
+const onServer = () => false;
+
 export function QuoteForm({ source }: { source: QuoteSource }) {
   const prefix = source === "devis" ? "modal-" : "";
   const [status, setStatus] = useState<"idle" | "sending" | QuoteResult>("idle");
+  const ready = useSyncExternalStore(subscribe, inBrowser, onServer);
   const pending = useRef(false);
   const sending = status === "sending";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending.current || status === "accepted") return;
+    if (!ready || pending.current || status === "accepted") return;
     const form = event.currentTarget;
     const data = new FormData(form);
     pending.current = true;
@@ -91,7 +97,7 @@ export function QuoteForm({ source }: { source: QuoteSource }) {
         </div>
       </fieldset>
 
-      <Button type="submit" disabled={sending || status === "accepted"} className="h-12 w-full bg-primary text-lg text-white hover:bg-primary/90">
+      <Button type="submit" disabled={!ready || sending || status === "accepted"} className="h-12 w-full bg-primary text-lg text-white hover:bg-primary/90">
         {sending ? "Envoi en cours…" : status === "accepted" ? "Demande transmise" : "Envoyer ma demande"}
       </Button>
 
@@ -109,7 +115,7 @@ export function QuoteForm({ source }: { source: QuoteSource }) {
           Utilisez « Envoyer par e-mail » ci-dessous pour reprendre votre demande.
         </p>
       )}
-      <QuoteEmailButton disabled={sending} />
+      <QuoteEmailButton disabled={!ready || sending} />
     </form>
   );
 }
