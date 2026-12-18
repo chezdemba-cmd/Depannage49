@@ -29,8 +29,16 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+## Mise en ligne et articles
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Le site Next.js est hébergé sur Hostinger. Coolify suit la branche `main` via un webhook GitHub signé pour les événements push. La compilation utilise `npm run build`, le démarrage utilise `npm start` et Next.js écoute sur le port interne 3000.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Avant une publication, exécuter `npm run check`, `node --import tsx --test scripts/article.test.ts` et `npm run build`. Après le push, comparer la révision Git avec celle du déploiement Coolify puis vérifier les pages concernées sur https://www.depannage49.com.
+
+### Publication hebdomadaire
+
+Le workflow [Generate Auto Article](.github/workflows/generate-article.yml) est programmé le lundi à 08 h UTC. Il vérifie le contenu généré avant de l’enregistrer sur `main` et contrôle ensuite la disponibilité de la page. Il ne partage rien sur les réseaux sociaux.
+
+Dans GitHub Actions, lancer le workflow sur `main` en laissant la case de publication décochée pour exécuter les contrôles sans appeler l’API payante ni modifier le dépôt. La génération réelle utilise le secret GitHub Actions `OPENAI_API_KEY`. Garder les clés et le secret du webhook hors du dépôt.
+
+Si la vérification finale échoue après le push, vérifier d’abord la révision déployée et les journaux de Coolify. Relancer le déploiement de cette révision si nécessaire pour éviter la création d’un deuxième article.
