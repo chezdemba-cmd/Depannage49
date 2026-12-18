@@ -5,7 +5,7 @@ import { Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { prepareQuoteEmail, quoteAddress } from "../quoteEmail";
 
-export function QuoteEmailButton() {
+export function QuoteEmailButton({ disabled = false }: { disabled?: boolean }) {
   const [longMessage, setLongMessage] = useState("");
 
   function openDraft(form: HTMLFormElement | null) {
@@ -24,6 +24,7 @@ export function QuoteEmailButton() {
     <div className="space-y-2 text-center">
       <Button
         type="button"
+        disabled={disabled}
         variant="outline"
         className="h-12 w-full gap-2 border-primary/30 text-base text-primary"
         onClick={(event) => openDraft(event.currentTarget.form)}
