@@ -1,3 +1,4 @@
+import { siteOrigin } from '@/lib/site';
 import { Metadata } from "next";
 import { actualitesData } from "@/modules/actualites";
 import { notFound } from "next/navigation";
@@ -31,9 +32,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: article.seoTitle,
       description: article.seoDescription,
-      url: `https://depannage49.com/actualites/${resolvedParams.slug}`,
+      url: './',
       type: "article",
-      ...(article.imageUrl ? { images: [{ url: `https://depannage49.com${article.imageUrl}` }] } : {})
+      ...(article.imageUrl ? { images: [{ url: `${siteOrigin}${article.imageUrl}` }] } : {})
     }
   };
 }
@@ -60,8 +61,8 @@ export default async function ActualiteDetailPage({ params }: Props) {
             dateModified: article.date,
             author: { '@type': 'Organization', name: 'DÉPANNAGE 49' },
             publisher: { '@type': 'Organization', name: 'DÉPANNAGE 49' },
-            mainEntityOfPage: `https://depannage49.com/actualites/${resolvedParams.slug}`,
-            ...(article.imageUrl ? { image: `https://depannage49.com${article.imageUrl}` } : {}),
+            mainEntityOfPage: `${siteOrigin}/actualites/${resolvedParams.slug}`,
+            ...(article.imageUrl ? { image: `${siteOrigin}${article.imageUrl}` } : {}),
           }),
         }}
       />

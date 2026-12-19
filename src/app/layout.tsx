@@ -1,8 +1,9 @@
+import { siteOrigin, businessId } from '@/lib/site';
 import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://depannage49.com'),
+  metadataBase: new URL(siteOrigin),
   alternates: {
     canonical: '/',
   },
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "DÉPANNAGE 49 | Entreprise multiservices de maintenance technique à Angers",
     description: "Dépannage 49, votre entreprise multiservices de maintenance technique dans le Maine-et-Loire (49). Plomberie, électricité, chauffage, climatisation, serrurerie, vitrerie. Dépannage d'urgence à Angers et alentours.",
-    url: 'https://depannage49.com',
+    url: './',
     siteName: 'Dépannage 49',
     locale: 'fr_FR',
     type: 'website',
@@ -49,9 +50,9 @@ export default function RootLayout({
             __html: JSON.stringify({
               '@context': 'https://schema.org',
               '@type': 'LocalBusiness',
-              '@id': 'https://depannage49.com/#business',
+              '@id': businessId,
               name: 'DÉPANNAGE 49',
-              url: 'https://depannage49.com',
+              url: siteOrigin,
               telephone: '+33759046370',
               email: '49depannage@gmail.com',
               address: {

@@ -1,3 +1,4 @@
+import { siteOrigin, businessId } from '@/lib/site';
 import { Metadata } from "next";
 import { servicesData } from "@/modules/services";
 import { notFound } from "next/navigation";
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: service.seoTitle || `${service.title} | DÉPANNAGE 49`,
       description: service.seoDescription || service.description,
-      url: `https://depannage49.com/services/${resolvedParams.service}`,
+      url: './',
     }
   };
 }
@@ -51,8 +52,8 @@ export default async function ServiceDetailPage({ params }: Props) {
             '@type': 'Service',
             name: service.title,
             description: service.seoDescription || service.description,
-            url: `https://depannage49.com/services/${resolvedParams.service}`,
-            provider: { '@id': 'https://depannage49.com/#business' },
+            url: `${siteOrigin}/services/${resolvedParams.service}`,
+            provider: { '@id': businessId },
             areaServed: { '@type': 'AdministrativeArea', name: 'Maine-et-Loire' },
           }),
         }}
