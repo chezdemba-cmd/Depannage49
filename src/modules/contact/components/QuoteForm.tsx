@@ -17,10 +17,10 @@ const onServer = () => false;
 
 export function QuoteForm({ source }: { source: QuoteSource }) {
   const prefix = source === "devis" ? "modal-" : "";
-  const [status, setStatus] = useState<"idle" | "sending" | QuoteResult>("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "slow" | QuoteResult>("idle");
   const ready = useSyncExternalStore(subscribe, inBrowser, onServer);
   const pending = useRef(false);
-  const sending = status === "sending";
+  const sending = status === "sending" || status === "slow";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -30,7 +30,7 @@ export function QuoteForm({ source }: { source: QuoteSource }) {
     pending.current = true;
     setStatus("sending");
     try {
-      const result = await sendQuote(data, source);
+      const result = await sendQuote(data, source, fetch, () => setStatus("slow"));
       if (result === "accepted") form.reset();
       setStatus(result);
     } finally {
@@ -98,8 +98,16 @@ export function QuoteForm({ source }: { source: QuoteSource }) {
       </fieldset>
 
       <Button type="submit" disabled={!ready || sending || status === "accepted"} className="h-12 w-full bg-primary text-lg text-white hover:bg-primary/90">
-        {sending ? "Envoi en cours…" : status === "accepted" ? "Demande transmise" : "Envoyer ma demande"}
+        {sending ? "Envoi en cours…" : status === "accepted" ? "Demande transmise" : status === "unconfirmed" ? "Réessayer l’envoi" : "Envoyer ma demande"}
       </Button>
+
+      {status === "slow" && (
+        <p role="status" className="rounded-lg bg-blue-50 p-3 text-sm text-blue-950">
+          La confirmation peut prendre jusqu’à 3 minutes. Gardez cette page ouverte sans renvoyer votre demande.
+          En cas d’urgence, appelez le{" "}
+          <a className="font-semibold underline" href="tel:+33759046370">07 59 04 63 70</a>.
+        </p>
+      )}
 
       {status === "accepted" && (
         <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">
@@ -111,8 +119,10 @@ export function QuoteForm({ source }: { source: QuoteSource }) {
       )}
       {status === "unconfirmed" && (
         <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
-          L’envoi n’a pas pu être confirmé. Votre saisie est toujours disponible.
-          Utilisez « Envoyer par e-mail » ci-dessous pour reprendre votre demande.
+          Nous n’avons pas reçu de confirmation, mais votre demande a peut-être été transmise.
+          Votre saisie est conservée. Pour éviter un doublon, appelez le{" "}
+          <a className="font-semibold underline" href="tel:+33759046370">07 59 04 63 70</a>{" "}
+          avant de la renvoyer.
         </p>
       )}
       <QuoteEmailButton disabled={!ready || sending} />

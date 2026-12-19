@@ -61,3 +61,51 @@ test("bloque les champs vides et le piège à robots avant toute requête", asyn
     assert.equal(calls, 0);
   }
 });
+
+test("une réponse lente reste valable sans nouvel envoi", async (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+  let calls = 0;
+  let notices = 0;
+  const result = sendQuote(fixture(), "devis", async (_, options) => {
+    calls++;
+    return new Promise<Response>((resolve, reject) => {
+      options?.signal?.addEventListener("abort", () => reject(new Error("timeout")));
+      setTimeout(() => resolve(Response.json({ success: "true" })), 150_000);
+    });
+  }, () => notices++);
+  context.mock.timers.tick(9_999);
+  assert.equal(notices, 0);
+  context.mock.timers.tick(1);
+  assert.equal(notices, 1);
+  context.mock.timers.tick(140_000);
+  assert.equal(await result, "accepted");
+  assert.equal(notices, 1);
+  assert.equal(calls, 1);
+});
+
+test("après trois minutes sans réponse, garde les données et ne relance pas", async (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+  const data = fixture();
+  const snapshot = [...data.entries()];
+  let calls = 0;
+  const result = sendQuote(data, "contact", async (_, options) => {
+    calls++;
+    return new Promise<Response>((_, reject) => {
+      options?.signal?.addEventListener("abort", () => reject(new Error("timeout")));
+    });
+  });
+  context.mock.timers.tick(180_000);
+  assert.equal(await result, "unconfirmed");
+  assert.deepEqual([...data.entries()], snapshot);
+  assert.equal(calls, 1);
+});
+
+test("une confirmation rapide annule le rappel d’attente", async (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+  let notices = 0;
+  const result = await sendQuote(fixture(), "contact", async () =>
+    Response.json({ success: true }), () => notices++);
+  context.mock.timers.tick(180_000);
+  assert.equal(result, "accepted");
+  assert.equal(notices, 0);
+});
