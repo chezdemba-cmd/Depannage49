@@ -288,6 +288,24 @@ export const actualitesData: Record<string, ActualiteData> = {
       "seoTitle": "Double vitrage : silencieux à Angers - Dépannage 49",
       "seoDescription": "Réduisez le bruit chez vous avec le double vitrage. Découvrez les solutions offertes par Dépannage 49 à Angers pour un meilleur confort acoustique.",
       "imageUrl": "/images/actualites/les-solutions-pour-reduire-le-bruit-avec-du-double-vitrage.png"
+  },
+  "les-erreurs-courantes-dans-l-installation-electrique-a-eviter": {
+    "slug": "les-erreurs-courantes-dans-l-installation-electrique-a-eviter",
+    "title": "Les Erreurs Courantes dans l'Installation Électrique à Éviter",
+    "description": "Découvrez les erreurs fréquentes lors d'une installation électrique et comment les éviter pour garantir sécurité et conformité. Protégez votre maison à Angers !",
+    "content": [
+      "L'installation électrique est un processus complexe qui nécessite rigueur et expertise. Malheureusement, certaines erreurs sont couramment commises par ceux qui tentent de réaliser eux-mêmes ces travaux. Cet article se concentre sur les erreurs les plus fréquentes et les solutions pour les éviter.",
+      "L'un des problèmes majeurs en matière d'installation électrique est la surcharge des circuits. Un trop grand nombre d'appareils branchés sur une seule prise peut entraîner des surchauffes et des risques d'incendie. Pour éviter cela, il est crucial de respecter la charge maximale recommandée et de faire appel à un professionnel pour évaluer vos besoins.",
+      "Une autre erreur fréquente est le non-respect des normes électriques en vigueur. De nombreuses personnes ne prennent pas en compte les réglementations locales, ce qui peut non seulement compromettre la sécurité, mais aussi rendre difficile la revente du bien. Il est donc essentiel de se renseigner sur les normes imposées à Angers et de s'y conformer.",
+      "L'utilisation de matériel de qualité inférieure est également un piège courant. Souvent, pour réduire les coûts, on opte pour des équipements moins chers. Toutefois, ces produits peuvent s'avérer dangereux et moins durables. Investir dans du matériel de qualité est un choix judicieux pour assurer la sécurité de votre installation et prolonger sa durée de vie.",
+      "Enfin, négliger l'entretien régulier de votre installation électrique peut entraîner des pannes imprévues et des frais de réparation élevés. Un contrôle périodique par un professionnel vous permettra de détecter les problèmes avant qu'ils ne deviennent graves, vous assurant ainsi tranquillité d'esprit.",
+      "En évitant ces erreurs courantes, vous garantissez la sécurité et le bon fonctionnement de votre installation électrique. Si vous êtes à Angers et avez des doutes sur votre installation, n'hésitez pas à faire appel à Dépannage 49 pour un diagnostic et des conseils personnalisés."
+    ],
+    "seoTitle": "Erreurs Installation Électrique à Éviter - Dépannage 49",
+    "seoDescription": "Découvrez les erreurs fréquentes lors d'une installation électrique et comment les éviter pour garantir sécurité et conformité à Angers.",
+    "date": "2026-12-21",
+    "category": "Électricité",
+    "imageUrl": ""
   }
 };
 
