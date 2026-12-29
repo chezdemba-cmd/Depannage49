@@ -32,7 +32,7 @@ function request(body: FormData) {
     body,
   });
 }
-test("livraison simulée pro avec photo réencodée et brouillon complet", async () => {
+test("photo réencodée pour le navigateur, sans appel AJAX ni destinataire injecté", async () => {
   const data = form();
   const png = await sharp({
     create: { width: 10, height: 20, channels: 3, background: "red" },
@@ -49,12 +49,20 @@ test("livraison simulée pro avec photo réencodée et brouillon complet", async
   assert.match(draft, /Mensuelle/);
   assert.match(draft, /Entreprise — Société fictive/);
   assert.match(draft, /Logements ou sites — 8/);
-  let received: FormData | undefined;
-  const res = await handleQuote(request(data), async (_, init) => {
-    if (init?.body instanceof FormData) received = init.body;
+  data.set("_next", "https://example.invalid/");
+  data.set("_captcha", "false");
+  let calls = 0;
+  const res = await handleQuote(request(data), async () => {
+    calls++;
     return Response.json({ success: true });
   });
   assert.equal(res.status, 200);
+  assert.equal(calls, 0);
+  assert.equal(res.headers.get("x-quote"), "prepared");
+  assert.equal(res.headers.get("cache-control"), "no-store");
+  const received = await res.formData();
+  assert.equal(received.get("_next"), "http://localhost/contact/retour");
+  assert.equal(received.get("_captcha"), "true");
   assert.equal(received?.get("_cc"), null);
   assert.equal(received?.get("_url"), "http://localhost/");
   assert.equal(received?.get("Fréquence"), "Mensuelle");

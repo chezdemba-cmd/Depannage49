@@ -23,15 +23,11 @@ export function quoteSubject(source: QuoteSource) {
   return `Nouvelle demande de ${source} - Site Web`;
 }
 
-// Un statut HTTP 200 peut aussi correspondre à un écran d’activation.
-export async function sendQuote(
+export function preparePayload(
   data: FormData,
   source: QuoteSource,
-  request = fetch,
-  onSlow?: () => void,
-  attachment?: Blob,
   formUrl?: string,
-): Promise<QuoteResult> {
+): Record<string, string> | "invalid" {
   if (data.get("_honey")) return "invalid";
   const values: Record<string, string> = {};
   for (const field of [
@@ -60,34 +56,43 @@ export async function sendQuote(
   )
     return "invalid";
 
+  return {
+    ...values,
+    ...(formUrl ? { _url: formUrl } : {}),
+    _subject: quoteSubject(source),
+    _template: "table",
+    _captcha: "true",
+    _honey: "",
+  };
+}
+
+// Le canal AJAX n'est utilisé que pour les demandes sans fichier.
+export async function sendQuote(
+  data: FormData,
+  source: QuoteSource,
+  request = fetch,
+  onSlow?: () => void,
+  formUrl?: string,
+): Promise<QuoteResult> {
+  const payload = preparePayload(data, source, formUrl);
+  if (payload === "invalid") return "invalid";
+  const photo = data.get("photo");
+  if (photo instanceof File && (photo.size || photo.name)) return "photo";
   // FormSubmit peut livrer le devis plus de deux minutes après le clic.
   const controller = new AbortController();
   const slow = onSlow && setTimeout(onSlow, 10_000);
   const deadline = setTimeout(() => controller.abort(), 180_000);
   try {
-    const payload = {
-      ...values,
-      ...(formUrl ? { _url: formUrl } : {}),
-      _subject: quoteSubject(source),
-      _template: "table",
-      _captcha: "true",
-      _honey: "",
-    };
-    const multipart = new FormData();
-    if (attachment) {
-      for (const [k, v] of Object.entries(payload)) multipart.set(k, v);
-      multipart.set("attachment", attachment, "intervention.jpg");
-    }
     const response = await request(api, {
       method: "POST",
       headers: {
         Accept: "application/json",
-        ...(!attachment ? { "Content-Type": "application/json" } : {}),
+        "Content-Type": "application/json",
       },
       credentials: "omit",
       redirect: "error",
       signal: controller.signal,
-      body: attachment ? multipart : JSON.stringify(payload),
+      body: JSON.stringify(payload),
     });
     if (!response.ok) return "unconfirmed";
     const result = await response.json();

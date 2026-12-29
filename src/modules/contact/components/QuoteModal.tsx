@@ -98,11 +98,11 @@ export function QuoteModal() {
         <div className="flex items-center justify-between gap-2 px-4 py-3 md:px-10 border-b">
           <h2 id="quote-modal-title" className="text-2xl font-bold font-heading text-primary">Demande de devis</h2>
           <button
-          onClick={closeModal}
-          aria-label="Fermer"
-          className="shrink-0 p-2 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-600 transition-colors"
-        >
-          <X className="w-6 h-6" />
+            onClick={closeModal}
+            aria-label="Fermer"
+            className="shrink-0 p-2 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-600 transition-colors"
+          >
+            <X className="w-6 h-6" />
           </button>
         </div>
 

@@ -32,6 +32,18 @@ for (const source of ["devis", "contact"] as const) {
   });
 }
 
+test("un fichier ne part jamais par le canal AJAX", async () => {
+  const values = fixture();
+  values.set("photo", new Blob(["jpeg"]), "photo.jpg");
+  let calls = 0;
+  const result = await sendQuote(values, "devis", async () => {
+    calls++;
+    return Response.json({ success: true });
+  });
+  assert.equal(result, "photo");
+  assert.equal(calls, 0);
+});
+
 test("les erreurs ne produisent ni confirmation, ni deuxième envoi, ni perte des champs", async () => {
   for (const response of [
     () => new Response("Server Error", { status: 500 }),

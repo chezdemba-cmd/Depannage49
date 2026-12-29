@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { siteOrigin } from "@/lib/site";
-import { sendQuote } from "./sendQuote";
+import { preparePayload, sendQuote } from "./sendQuote";
 import { photoLimit, type QuoteResult } from "./fields";
 
 const limit = photoLimit + 64_000;
@@ -22,6 +22,10 @@ export async function handleQuote(req: Request, deliver = fetch) {
     return reply("invalid");
   if (Number(req.headers.get("content-length")) > limit)
     return reply("photo", 413);
+  // Ne jamais réutiliser les paramètres privés de la page ou une URL fournie par le formulaire.
+  const origin = req.headers.get("origin") || new URL(req.url).origin;
+  const allowed = origin === siteOrigin || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  if (!allowed) return reply("invalid");
   const now = Date.now();
   while (recent.length && recent[0] < now - 60000) recent.shift();
   if (recent.length >= 30) return reply("busy", 429);
@@ -53,11 +57,12 @@ export async function handleQuote(req: Request, deliver = fetch) {
   const files = [...data.values()].filter(
     (v): v is File => typeof v !== "string",
   );
-  let attachment: Blob | undefined;
   if (files.length > 1 || (files[0] && files[0] !== data.get("photo")))
     return reply("photo");
   const file = files[0];
   if (file && (file.size || file.name)) {
+    const payload = preparePayload(data, source, origin + "/");
+    if (payload === "invalid") return reply("invalid");
     if (
       !file.size ||
       file.size > photoLimit ||
@@ -82,16 +87,20 @@ export async function handleQuote(req: Request, deliver = fetch) {
         })
         .jpeg({ quality: 82 })
         .toBuffer();
-      attachment = new Blob([new Uint8Array(clean)], { type: "image/jpeg" });
+      // Préparation seulement. Le navigateur doit soumettre le formulaire natif
+      // et permettre au visiteur de terminer la vérification chez FormSubmit.
+      const prepared = new FormData();
+      for (const [name, value] of Object.entries(payload)) prepared.set(name, value);
+      prepared.set("_next", origin + "/contact/retour");
+      prepared.set("attachment", new Blob([new Uint8Array(clean)], { type: "image/jpeg" }), "intervention.jpg");
+      return new Response(prepared, {
+        headers: { "Cache-Control": "no-store", "X-Quote": "prepared" },
+      });
     } catch {
       return reply("photo");
     }
   }
-  // Ne jamais réutiliser les paramètres privés de la page ou une URL fournie par le formulaire.
-  const origin = req.headers.get("origin") || new URL(req.url).origin;
-  const allowed = origin === siteOrigin || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-  if (!allowed) return reply("invalid");
-  const result = await sendQuote(data, source, deliver, undefined, attachment, origin + "/");
+  const result = await sendQuote(data, source, deliver, undefined, origin + "/");
   return reply(
     result,
     result === "accepted" ? 200 : result === "invalid" ? 400 : 502,

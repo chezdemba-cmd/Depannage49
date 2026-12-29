@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { QuoteEmailButton } from "./QuoteEmailButton";
+import { quoteAddress } from "../quoteEmail";
 import {
   services,
   profiles,
@@ -15,11 +16,44 @@ import {
   type QuoteResult,
 } from "../fields";
 
+function submitPhoto(prepared: FormData) {
+  const file = prepared.get("attachment");
+  if (!(file instanceof File) || !file.size || file.type !== "image/jpeg" ||
+      prepared.get("_next") !== window.location.origin + "/contact/retour" ||
+      prepared.get("_captcha") !== "true") throw new Error("Préparation incomplète");
+  const form = document.createElement("form");
+  form.hidden = true;
+  form.method = "post";
+  form.enctype = "multipart/form-data";
+  form.action = "https://formsubmit.co/" + quoteAddress;
+  for (const [name, value] of prepared) {
+    if (typeof value !== "string") continue;
+    const field = document.createElement("textarea");
+    field.name = name;
+    field.value = value;
+    form.append(field);
+  }
+  const transfer = new DataTransfer();
+  transfer.items.add(file);
+  const input = document.createElement("input");
+  input.type = "file";
+  input.name = "attachment";
+  input.files = transfer.files;
+  if (input.files?.[0]?.size !== file.size) throw new Error("Photo absente");
+  form.append(input);
+  document.body.append(form);
+  try {
+    form.submit();
+  } finally {
+    form.remove();
+  }
+}
+
 async function submitOnline(
   data: FormData,
   source: QuoteSource,
   onSlow: () => void,
-): Promise<QuoteResult> {
+): Promise<QuoteResult | "handoff"> {
   const photo = data.get("photo");
   if (
     photo instanceof File &&
@@ -38,6 +72,11 @@ async function submitOnline(
       redirect: "error",
       signal: AbortSignal.timeout(185000),
     });
+    if (r.ok && photo instanceof File && photo.size) {
+      if (r.headers.get("X-Quote") !== "prepared") return "unconfirmed";
+      submitPhoto(await r.formData());
+      return "handoff";
+    }
     const { result } = await r.json();
     if (r.ok && result === "accepted") return "accepted";
     if (["invalid", "photo", "busy"].includes(result)) return result;
@@ -63,20 +102,31 @@ export function QuoteForm({
   const [pro, setPro] = useState(professional);
   const prefix = source === "devis" ? "modal-" : "";
   const [status, setStatus] = useState<
-    "idle" | "sending" | "slow" | QuoteResult
+    "idle" | "sending" | "slow" | "handoff" | QuoteResult
   >("idle");
   const ready = useSyncExternalStore(subscribe, inBrowser, onServer);
   const pending = useRef(false);
-  const [photoPending, setPhotoPending] = useState(false);
   const notice = useRef<HTMLParagraphElement>(null);
-  const sending = status === "sending" || status === "slow";
+  const sending = status === "sending" || status === "slow" || status === "handoff";
+  useEffect(() => {
+    if (status !== "handoff") return;
+    const reset = () => setStatus("unconfirmed");
+    const timeout = window.setTimeout(reset, 185000);
+    window.addEventListener("pageshow", reset);
+    window.addEventListener("securitypolicyviolation", reset);
+    return () => {
+      window.clearTimeout(timeout);
+      window.removeEventListener("pageshow", reset);
+      window.removeEventListener("securitypolicyviolation", reset);
+    };
+  }, [status]);
   useEffect(() => {
     if (!sending && status !== "idle") notice.current?.focus();
   }, [status, sending]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!ready || pending.current || status === "accepted") return;
+    if (!ready || pending.current || sending || status === "accepted") return;
     const form = event.currentTarget;
     const data = new FormData(form);
     for (const control of form.elements) {
@@ -92,8 +142,6 @@ export function QuoteForm({
     try {
       const result = await submitOnline(data, source, () => setStatus("slow"));
       if (result === "accepted") {
-        const photo = data.get("photo");
-        setPhotoPending(photo instanceof File && photo.size > 0);
         form.reset();
         setPro(professional);
       }
@@ -288,9 +336,9 @@ export function QuoteForm({
           />
         </label>
         <p className="text-sm">
-          Photo autorisée uniquement, sans visage ni document privé. FormSubmit
-          peut transmettre le texte sans la photo. Si elle est indispensable,
-          joignez-la vous-même par e-mail ou WhatsApp.
+          Photo autorisée uniquement, sans visage ni document privé. Avec une photo,
+          vous terminerez l’envoi sur FormSubmit. Par e-mail ou WhatsApp,
+          ajoutez la photo vous-même.
         </p>
       </fieldset>
       {status === "photo" && (
@@ -319,6 +367,9 @@ export function QuoteForm({
               : "Envoyer ma demande"}
       </Button>
 
+      {status === "handoff" && (
+        <p role="status">Ouverture de FormSubmit. Terminez la vérification pour envoyer votre devis avec sa photo.</p>
+      )}
       {status === "slow" && (
         <p
           role="status"
@@ -341,15 +392,6 @@ export function QuoteForm({
           className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900"
         >
           Le service d’envoi a accepté votre demande. Sa réception reste à confirmer.
-          {photoPending && (
-            <strong className="block mt-2">
-              Réception de la photo non confirmée. Envoyez uniquement la photo
-              avec votre nom par WhatsApp ou{" "}
-              <a className="underline" href="mailto:49depannage@gmail.com?subject=Photo%20de%20mon%20devis">
-                joignez-la à un e-mail
-              </a>. Inutile de renvoyer le devis.
-            </strong>
-          )}
         </p>
       )}
       {status === "invalid" && (
