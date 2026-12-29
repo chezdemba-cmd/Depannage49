@@ -5,7 +5,7 @@ import { QuoteForm } from "@/modules/contact";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Contact | DÉPANNAGE 49",
+  title: "Contact et devis à Angers",
   description: "Contactez DÉPANNAGE 49 pour une urgence ou un devis de plomberie, électricité, chauffage, climatisation, serrurerie ou vitrerie à Angers et dans le Maine-et-Loire.",
   alternates: { canonical: "/contact" },
 };
@@ -24,16 +24,16 @@ export default function ContactPage() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <a 
                 href="tel:+33759046370"
-                className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto h-14 px-8 text-lg bg-secondary hover:bg-secondary/90 text-white shadow-lg")}
+                className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto h-14 px-8 text-lg bg-secondary hover:bg-orange-300 text-primary shadow-lg")}
               >
                 <Phone className="mr-2 h-5 w-5" />
-                Urgence 24/7 : 07 59 04 63 70
+                Urgence : 07 59 04 63 70
               </a>
               <a 
                 href="https://wa.me/33759046370" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className={cn(buttonVariants({ size: "lg", variant: "outline" }), "w-full sm:w-auto h-14 px-8 text-lg border-[#25D366] text-[#25D366] hover:bg-[#25D366] hover:text-white")}
+                className={cn(buttonVariants({ size: "lg", variant: "outline" }), "w-full sm:w-auto h-14 px-8 text-lg border-[#25D366] text-green-800 hover:bg-green-800 hover:text-white")}
               >
                 <MessageCircle className="mr-2 h-5 w-5" />
                 WhatsApp
@@ -43,7 +43,7 @@ export default function ContactPage() {
         </div>
       </div>
 
-      <section className="py-20 relative">
+      <section className="py-10 relative">
         <div className="container mx-auto px-4 md:px-6">
           <div className="flex flex-col lg:flex-row gap-16">
             
@@ -61,21 +61,21 @@ export default function ContactPage() {
                   <Phone className="h-8 w-8 text-secondary shrink-0" />
                   <div>
                     <h3 className="font-bold text-slate-800 mb-2">Téléphone</h3>
-                    <p className="text-slate-600 text-sm">07 59 04 63 70<br/>07 59 04 63 70 (Urgences)</p>
+                    <p className="text-slate-600 text-sm"><a href="tel:+33759046370">07 59 04 63 70</a></p>
                   </div>
                 </div>
                 <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex gap-4">
                   <Mail className="h-8 w-8 text-secondary shrink-0" />
                   <div>
                     <h3 className="font-bold text-slate-800 mb-2">Email</h3>
-                    <p className="text-slate-600 text-sm">49depannage@gmail.com</p>
+                    <p className="text-slate-600 text-sm"><a className="break-all" href="mailto:49depannage@gmail.com">49depannage@gmail.com</a></p>
                   </div>
                 </div>
                 <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex gap-4">
                   <Clock className="h-8 w-8 text-secondary shrink-0" />
                   <div>
                     <h3 className="font-bold text-slate-800 mb-2">Horaires</h3>
-                    <p className="text-slate-600 text-sm">Lun - Sam : 8h00 - 19h00<br/>Dimanche : Urgences 24/7</p>
+                    <p className="text-slate-600 text-sm">Lun - Sam : 8h00 - 19h00<br/>Dimanche : Urgences sur appel</p>
                   </div>
                 </div>
               </div>
@@ -96,10 +96,10 @@ export default function ContactPage() {
             </div>
 
             {/* Form */}
-            <div className="w-full lg:w-1/2">
-              <div className="bg-white rounded-3xl p-8 md:p-12 shadow-xl border border-slate-100">
+            <div className="w-full min-w-0 lg:w-1/2 order-first lg:order-last">
+              <div className="bg-white rounded-3xl p-4 md:p-10 shadow-xl border border-slate-100">
                 <h2 className="text-3xl font-bold font-heading text-primary mb-2">Demande de devis en ligne</h2>
-                <p className="text-slate-500 mb-8">Remplissez le formulaire, nous vous répondrons sous 24h.</p>
+                <p className="text-slate-500 mb-8">Précisez le lieu et la nature de votre demande.</p>
 
                 <QuoteForm source="contact" />
               </div>

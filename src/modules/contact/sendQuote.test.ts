@@ -5,7 +5,7 @@ import { sendQuote } from "./sendQuote";
 function fixture() {
   const values = new FormData();
   for (const [k, v] of Object.entries({
-    Prénom: "Éva", Nom: "Test", email: "test@example.com", Téléphone: "0000000000",
+    Profil:"Particulier", "Commune ou adresse":"Angers", Urgence:"À planifier", Prénom: "Éva", Nom: "Test", email: "test@example.com", Téléphone: "0000000000",
     "Service concerné": "Électricité", Message: "  Ampoule & prise\nCôté jardin  ",
     _cc: "autre@example.com", _subject: "ignoré", _captcha: "false",
   })) values.set(k, v);

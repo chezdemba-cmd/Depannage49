@@ -37,11 +37,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
-      url: `${siteOrigin}/temoignages`,
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    },
-    {
       url: `${siteOrigin}/actualites`,
       changeFrequency: 'weekly',
       priority: 0.7,

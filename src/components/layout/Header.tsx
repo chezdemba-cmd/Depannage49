@@ -1,20 +1,175 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId, useRef } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { buttonVariants } from "@/components/ui/button";
-import { Menu, X, Phone, ChevronDown } from "lucide-react";
+import { Menu, X, Phone, ChevronDown, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { getServicesList } from "@/modules/services";
 
 const services = getServicesList();
 
+function CatalogueMenu({ inDrawer = false, onSelect }: {
+  inDrawer?: boolean;
+  onSelect?: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const pathname = usePathname();
+  const container = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function closeOutside(event: Event) {
+      if (!container.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function onEscape(event: globalThis.KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    document.addEventListener("keydown", onEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("focusin", closeOutside);
+      document.removeEventListener("keydown", onEscape);
+    };
+  }, [open]);
+
+  function focusItem(edge: "first" | "last") {
+    const links = container.current?.querySelectorAll<HTMLAnchorElement>("a");
+    if (links?.length) links[edge === "first" ? 0 : links.length - 1].focus();
+  }
+
+  function handleKeys(event: React.KeyboardEvent<HTMLDivElement>) {
+    const { key } = event;
+    if (key !== "ArrowDown" && key !== "ArrowUp" && key !== "Home" && key !== "End") return;
+    if (!open && (key === "Home" || key === "End")) return;
+    event.preventDefault();
+    if (event.target === trigger.current || key === "Home" || key === "End") {
+      const edge = key === "ArrowUp" || key === "End" ? "last" : "first";
+      if (open) focusItem(edge);
+      else {
+        setOpen(true);
+        requestAnimationFrame(() => focusItem(edge));
+      }
+      return;
+    }
+    const links = Array.from(container.current?.querySelectorAll("a") ?? []);
+    const current = links.findIndex(link => link === event.target);
+    if (current >= 0) links[(current + (key === "ArrowDown" ? 1 : -1) + links.length) % links.length].focus();
+  }
+
+  function select() {
+    setOpen(false);
+    onSelect?.();
+  }
+
+  return (
+    <div ref={container} onKeyDown={handleKeys} className={inDrawer ? "w-full" : "xl:relative"}>
+      <button
+        ref={trigger}
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={event => {
+          if (!open && event.detail === 0) requestAnimationFrame(() => focusItem("first"));
+          setOpen(!open);
+        }}
+        className={cn(
+          "flex items-center gap-1.5 rounded-lg font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+          inDrawer ? "w-full justify-between text-lg" : "min-h-11 px-2.5 text-sm hover:bg-slate-100",
+          !inDrawer && (open || pathname.startsWith("/services")) && "bg-slate-100 text-primary"
+        )}
+      >
+        Catalogue
+        <ChevronDown aria-hidden="true" className={cn("size-4 transition-transform", open && "rotate-180")} />
+      </button>
+      <div
+        id={panelId}
+        hidden={!open}
+        className={cn(
+          "text-primary",
+          inDrawer
+            ? "mt-3 border-l border-slate-200 pl-2"
+            : "absolute inset-x-4 top-full z-50 mx-auto max-h-[calc(100dvh-6.5rem)] max-w-80 overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-2 shadow-xl md:inset-x-auto md:left-[calc(50%-19rem)] md:w-80 xl:left-0 xl:mt-2"
+        )}
+      >
+        <Link
+          href="/services"
+          onClick={select}
+          aria-current={pathname === "/services" ? "page" : undefined}
+          className="mb-1 flex min-h-11 items-center justify-between rounded-xl bg-primary px-3 text-sm font-semibold text-white hover:bg-primary/90"
+        >
+          Tous les services <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
+        {services.map(({ id, title, icon: Icon, color, bg }) => (
+          <Link
+            key={id}
+            href={`/services/${id}`}
+            aria-current={pathname === `/services/${id}` ? "page" : undefined}
+            onClick={select}
+            className="flex min-h-11 items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm font-medium hover:bg-slate-50 focus-visible:bg-slate-100 aria-[current=page]:bg-slate-100"
+          >
+            <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", bg, color)}>
+              <Icon className="size-[18px]" aria-hidden="true" />
+            </span>
+            {title}
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [servicesOpen, setServicesOpen] = useState(false);
+  const drawer = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const panel = drawer.current;
+    const button = opener.current;
+    const wide = window.matchMedia("(min-width: 80rem)");
+    function closeWide() {
+      if (wide.matches) setMobileMenuOpen(false);
+    }
+    panel?.querySelector("button")?.focus();
+    function keys(event: KeyboardEvent) {
+      if (!panel) return;
+      if (event.key === "Escape" && !panel.querySelector('[aria-expanded="true"]')) {
+        setMobileMenuOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const links = Array.from(panel.querySelectorAll<HTMLElement>("button, a[href]"))
+        .filter(el => el.getClientRects().length);
+      const first = links[0], last = links.at(-1);
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    }
+    document.addEventListener("keydown", keys, true);
+    wide.addEventListener("change", closeWide);
+    return () => {
+      document.removeEventListener("keydown", keys, true);
+      wide.removeEventListener("change", closeWide);
+      if (!document.querySelector('[aria-labelledby="quote-modal-title"]')) button?.focus();
+    };
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -35,7 +190,7 @@ export function Header() {
     >
       <div className="container mx-auto px-4 md:px-6">
         <div className="flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/" className="flex shrink-0 items-center gap-2">
             <Image
               src="/logo.png"
               alt="Logo Dépannage 49 - Entreprise multiservices Angers"
@@ -47,7 +202,7 @@ export function Header() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav aria-label="Navigation principale" className="flex items-center gap-6 md:max-xl:ml-6 max-xl:[&>a]:hidden">
             <Link
               href="/entreprise"
               className="text-sm font-medium hover:text-primary transition-colors"
@@ -55,26 +210,7 @@ export function Header() {
               L&apos;entreprise
             </Link>
             
-            <div className="relative group">
-              <Link
-                href="/services"
-                className="flex items-center gap-1 text-sm font-medium hover:text-primary transition-colors py-2"
-              >
-                Services <ChevronDown className="h-4 w-4" />
-              </Link>
-              <div className="absolute top-full left-0 mt-2 w-48 bg-white rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 border border-slate-100 py-2">
-                {services.map((service) => (
-                  <Link
-                    key={service.id}
-                    href={`/services/${service.id}`}
-                    className="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-primary transition-colors"
-                  >
-                    {service.title}
-                  </Link>
-                ))}
-              </div>
-            </div>
-
+            <CatalogueMenu />
             <Link
               href="/clients"
               className="text-sm font-medium hover:text-primary transition-colors"
@@ -101,8 +237,8 @@ export function Header() {
             </Link>
           </nav>
 
-          <div className="hidden md:flex items-center gap-4">
-            <div className="flex items-center gap-3 mr-2">
+          <div className="ml-auto mr-4 hidden items-center gap-3 md:flex xl:mx-0 xl:gap-4">
+            <div className="mr-2 hidden items-center gap-3 xl:flex">
               <a href="https://www.facebook.com/profile.php?id=61592804099219" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-primary transition-colors">
                 <span className="sr-only">Facebook</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
@@ -114,22 +250,25 @@ export function Header() {
             </div>
             <a 
               href="#devis"
-              className={cn(buttonVariants(), "bg-primary hover:bg-primary/90 text-white font-medium")}
+              className={cn(buttonVariants(), "max-xl:h-11 bg-primary hover:bg-primary/90 text-white font-medium")}
             >
               Demander un devis
             </a>
             <a 
               href="tel:+33759046370"
-              className={cn(buttonVariants({ variant: "outline" }), "border-secondary text-secondary hover:bg-secondary hover:text-white group")}
+              className={cn(buttonVariants({ variant: "outline" }), "max-xl:h-11 border-secondary text-primary hover:bg-secondary hover:text-primary group")}
             >
               <Phone className="mr-2 h-4 w-4 group-hover:animate-pulse" />
-              Urgence 24/7
+              Urgence
             </a>
           </div>
 
           {/* Mobile Menu Toggle */}
           <button
-            className="md:hidden text-slate-800"
+            ref={opener}
+            aria-expanded={mobileMenuOpen}
+            aria-haspopup="dialog"
+            className="inline-flex size-11 shrink-0 items-center justify-center text-slate-800 xl:hidden"
             onClick={() => setMobileMenuOpen(true)}
             aria-label="Ouvrir le menu"
           >
@@ -142,13 +281,17 @@ export function Header() {
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
+            ref={drawer}
+            role="dialog"
+            aria-label="Menu principal"
+            aria-modal="true"
             initial={{ opacity: 0, x: "100%" }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: "100%" }}
             transition={{ type: "spring", bounce: 0, duration: 0.4 }}
-            className="fixed inset-0 z-50 bg-white"
+            className="fixed inset-x-0 top-0 z-50 h-dvh bg-white"
           >
-            <div className="flex flex-col h-full">
+            <div className="flex flex-col h-full overflow-y-auto">
               <div className="flex items-center justify-between p-4 border-b">
                 <Image
                   src="/logo.png"
@@ -181,41 +324,7 @@ export function Header() {
                   >
                     L&apos;entreprise
                   </Link>
-                  <div className="flex flex-col gap-4">
-                    <button
-                      onClick={() => setServicesOpen(!servicesOpen)}
-                      className="flex items-center justify-between text-lg font-medium"
-                    >
-                      Services
-                      <ChevronDown
-                        className={cn(
-                          "h-5 w-5 transition-transform",
-                          servicesOpen && "rotate-180"
-                        )}
-                      />
-                    </button>
-                    <AnimatePresence>
-                      {servicesOpen && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          className="flex flex-col gap-3 pl-4 border-l-2 border-slate-100"
-                        >
-                          {services.map((service) => (
-                            <Link
-                              key={service.id}
-                              href={`/services/${service.id}`}
-                              onClick={() => setMobileMenuOpen(false)}
-                              className="text-slate-600 py-1"
-                            >
-                              {service.title}
-                            </Link>
-                          ))}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
+                  <CatalogueMenu inDrawer onSelect={() => setMobileMenuOpen(false)} />
                   <Link
                     href="/clients"
                     onClick={() => setMobileMenuOpen(false)}
@@ -256,7 +365,7 @@ export function Header() {
                 </a>
                 <a 
                   href="tel:+33759046370"
-                  className={cn(buttonVariants({ variant: "outline" }), "w-full border-secondary text-secondary")}
+                  className={cn(buttonVariants({ variant: "outline" }), "w-full border-secondary text-primary")}
                 >
                   <Phone className="mr-2 h-4 w-4" />
                   Appeler une urgence

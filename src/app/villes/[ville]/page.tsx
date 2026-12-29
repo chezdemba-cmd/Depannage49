@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: ville.seoTitle,
       description: ville.seoDescription,
-      url: './',
+      url: `/villes/${ville.id}`,
     }
   };
 }
@@ -50,7 +50,7 @@ export default async function VilleDetailPage({ params }: Props) {
               <MapPin className="h-10 w-10 text-secondary" />
             </div>
             <h1 className="text-4xl md:text-6xl font-bold font-heading text-white mb-6">
-              Votre artisan de proximité à {ville.name}
+              Dépannage et petits travaux {ville.id === "les-ponts-de-ce" ? "aux Ponts-de-Cé" : `à ${ville.name}`}
             </h1>
             <p className="text-xl md:text-2xl text-white/90 leading-relaxed font-medium">
               {ville.description}
@@ -65,7 +65,7 @@ export default async function VilleDetailPage({ params }: Props) {
             Dépannage d&apos;urgence & Maintenance technique
           </h2>
           <p className="text-lg text-slate-600">
-            Dépannage 49 est votre partenaire de confiance pour tous vos travaux de plomberie, électricité, chauffage, climatisation, serrurerie et vitrerie à <strong>{ville.name}</strong> et ses environs. Nos équipes interviennent rapidement 7j/7 pour sécuriser vos installations.
+            Dépannage 49 est votre partenaire de confiance pour tous vos travaux de plomberie, électricité, chauffage, climatisation, serrurerie et vitrerie {ville.id === "les-ponts-de-ce" ? "aux" : "à"} <strong>{ville.id === "les-ponts-de-ce" ? "Ponts-de-Cé" : ville.name}</strong> et ses environs. Indiquez votre quartier pour vérifier les possibilités de déplacement.
           </p>
           <p className="text-base text-slate-500 mt-6">
             {ville.context}

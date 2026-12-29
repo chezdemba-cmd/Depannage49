@@ -23,7 +23,7 @@ export const servicesData: Record<string, ServiceData> = {
     description: "Recherche de fuites, installations sanitaires et dépannage d'urgence.",
     content: [
       "Intervention rapide pour tout problème de plomberie dans le Maine\u2011et\u2011Loire.",
-      "Nos plombiers certifiés sont équipés pour diagnostiquer et réparer efficacement toutes vos installations, qu'il s'agisse de tuyauterie ancienne ou de systèmes récents."
+      "Nos plombiers sont équipés pour diagnostiquer et réparer efficacement toutes vos installations, qu'il s'agisse de tuyauterie ancienne ou de systèmes récents."
     ],
     features: ["Recherche de fuite", "Installation", "Sanitaires", "Chauffe-eau", "Dépannage"],
     color: "text-blue-500",
@@ -39,7 +39,7 @@ export const servicesData: Record<string, ServiceData> = {
     icon: Zap,
     description: "Mise aux normes, tableaux électriques et dépannage courant fort.",
     content: [
-      "Sécurisez vos installations électriques avec nos experts certifiés.",
+      "Sécurisez vos installations électriques avec nos experts.",
       "Nous intervenons sur tous types de chantiers électriques, de la simple réparation de prise à la rénovation complète de votre tableau électrique."
     ],
     features: ["Installation", "Dépannage", "Mise aux normes", "Courant fort", "Tableaux électriques", "Éclairage"],
@@ -48,7 +48,7 @@ export const servicesData: Record<string, ServiceData> = {
     image: "/rea_electricite.webp",
     imageSecondary: "/service_electricite_2.webp",
     seoTitle: "Électricien Angers | Dépannage Électrique et Mise aux normes 49",
-    seoDescription: "Votre électricien à Angers et dans le 49. Dépannage électrique, mise aux normes, tableaux électriques, courant fort. Intervention rapide garantie.",
+    seoDescription: "Votre électricien à Angers et dans le 49. Dépannage électrique, mise aux normes, tableaux électriques, courant fort.",
   },
   "chauffage": {
     id: "chauffage",
@@ -91,7 +91,7 @@ export const servicesData: Record<string, ServiceData> = {
     description: "Ouverture de porte, blindage et sécurisation d'accès.",
     content: [
       "Votre sécurité est notre priorité.",
-      "Intervention en urgence pour les portes claquées ou bloquées, avec des solutions de sécurisation durables et certifiées A2P."
+      "Intervention en urgence pour les portes claquées ou bloquées, avec des solutions de sécurisation durables."
     ],
     features: ["Ouverture de porte", "Blindage", "Remplacement de serrure", "Sécurisation"],
     color: "text-slate-500",

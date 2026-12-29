@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { QuoteForm } from "./QuoteForm";
 
 const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  'a[href], button:enabled, textarea:enabled, input:enabled:not([hidden]), select:enabled, [tabindex]:not([tabindex="-1"])';
 
 export function QuoteModal() {
   const [isOpen, setIsOpen] = useState(false);
@@ -15,13 +15,15 @@ export function QuoteModal() {
   useEffect(() => {
     const handleHashChange = () => {
       if (window.location.hash === "#devis") {
-        lastFocusedRef.current = document.activeElement as HTMLElement;
+        if (!panelRef.current && !lastFocusedRef.current)
+          lastFocusedRef.current = document.activeElement as HTMLElement;
         setIsOpen(true);
         document.body.style.overflow = "hidden"; // Prevent scrolling behind modal
       } else {
         setIsOpen(false);
         document.body.style.overflow = "unset";
         lastFocusedRef.current?.focus();
+        lastFocusedRef.current = null;
       }
     };
 
@@ -32,7 +34,7 @@ export function QuoteModal() {
       const target = e.target as HTMLElement;
       const link = target.closest("a");
       if (link && link.getAttribute("href")?.includes("#devis")) {
-        lastFocusedRef.current = target;
+        lastFocusedRef.current = link;
         setIsOpen(true);
         document.body.style.overflow = "hidden";
       }
@@ -55,14 +57,15 @@ export function QuoteModal() {
     if (!isOpen) return;
 
     const panel = panelRef.current;
-    const focusables = panel?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
-    focusables?.[0]?.focus();
+    const controls = () => panel?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+    controls()?.[0]?.focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         closeModal();
         return;
       }
+      const focusables = controls();
       if (e.key !== "Tab" || !focusables || focusables.length === 0) return;
 
       const first = focusables[0];
@@ -92,16 +95,18 @@ export function QuoteModal() {
         aria-labelledby="quote-modal-title"
         className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden relative max-h-[90vh] flex flex-col animate-in zoom-in-95 duration-200"
       >
-        <button
+        <div className="flex items-center justify-between gap-2 px-4 py-3 md:px-10 border-b">
+          <h2 id="quote-modal-title" className="text-2xl font-bold font-heading text-primary">Demande de devis</h2>
+          <button
           onClick={closeModal}
           aria-label="Fermer"
-          className="absolute top-4 right-4 p-2 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-600 transition-colors z-10"
+          className="shrink-0 p-2 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-600 transition-colors"
         >
           <X className="w-6 h-6" />
-        </button>
+          </button>
+        </div>
 
-        <div className="p-8 md:p-10 overflow-y-auto">
-          <h2 id="quote-modal-title" className="text-3xl font-bold font-heading text-primary mb-2">Demande de devis</h2>
+        <div className="p-4 md:p-10 overflow-y-auto min-w-0 scroll-pt-16">
           <p className="text-slate-500 mb-8">
             Remplissez les champs puis choisissez l’envoi en ligne ou par e-mail.
           </p>

@@ -12,7 +12,7 @@ export function ServicesOverview() {
     <section className="py-20 bg-background">
       <div className="container mx-auto px-4 md:px-6">
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-secondary font-semibold uppercase tracking-wider text-sm mb-2">Nos Domaines d&apos;Intervention</h2>
+          <h2 className="text-orange-800 font-semibold uppercase tracking-wider text-sm mb-2">Nos Domaines d&apos;Intervention</h2>
           <h3 className="text-3xl md:text-4xl font-bold font-heading text-primary">Une expertise technique complète</h3>
           <p className="text-muted-foreground mt-4 text-lg">Des solutions sur-mesure pour tous vos besoins en maintenance, installation et dépannage.</p>
         </div>
@@ -25,7 +25,7 @@ export function ServicesOverview() {
                     <div className={`w-14 h-14 rounded-2xl ${service.bg} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300`}>
                       <service.icon className={`h-7 w-7 ${service.color}`} />
                     </div>
-                    <h4 className="text-xl font-bold font-heading mb-3 text-primary group-hover:text-secondary transition-colors">{service.title}</h4>
+                    <h4 className="text-xl font-bold font-heading mb-3 text-primary group-hover:text-orange-800 transition-colors">{service.title}</h4>
                     <p className="text-muted-foreground line-clamp-3">{service.description}</p>
                   </CardContent>
                 </Card>

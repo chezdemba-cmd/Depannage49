@@ -1,111 +1,80 @@
-import { Metadata } from "next";
-import { Building2, Home, Building, Utensils, Key, Landmark } from "lucide-react";
-import { ContactCTA } from "@/components/sections/ContactCTA";
-
-export const metadata: Metadata = {
+import { QuoteForm } from "@/modules/contact";
+import Link from "next/link";
+export const metadata = {
+  title: "Maintenance locative et petits travaux à Angers",
+  description:
+    "Conciergeries, agences immobilières, syndics et commerces du Maine-et-Loire : demandez un devis ponctuel ou régulier pour vos sites.",
   alternates: { canonical: "/clients" },
-  title: "Nos Clients | DÉPANNAGE 49",
-  description: "Solutions sur-mesure pour particuliers, professionnels, agences immobilières, syndics, commerces, hôtels et conciergeries Airbnb dans le 49.",
 };
-
-const clients = [
-  {
-    title: "Particuliers",
-    icon: Home,
-    besoins: "Dépannage d'urgence, rénovation, installation.",
-    solutions: "Intervention rapide, devis transparents, respect du domicile.",
-    benefices: "Tranquillité d'esprit, sécurité, confort amélioré.",
-  },
-  {
-    title: "Agences Immobilières & Syndics",
-    icon: Building2,
-    besoins: "Gestion des sinistres, maintenance des parties communes, remises en état.",
-    solutions: "Processus dédié, reporting photo, réactivité maximale pour les locataires.",
-    benefices: "Gain de temps, valorisation du patrimoine, satisfaction locataire.",
-  },
-  {
-    title: "Commerces & Entreprises",
-    icon: Building,
-    besoins: "Continuité d'activité, mise aux normes, aménagement.",
-    solutions: "Interventions hors horaires d'ouverture, contrats de maintenance, solutions tertiaires.",
-    benefices: "Aucune perte d'exploitation, image de marque préservée, sécurité.",
-  },
-  {
-    title: "Restaurants & Hôtels",
-    icon: Utensils,
-    besoins: "Dépannage express plomberie/électricité, climatisation.",
-    solutions: "Astreinte 7j/7, discrétion des équipes, respect des normes d'hygiène.",
-    benefices: "Expérience client maintenue, conformité sanitaire.",
-  },
-  {
-    title: "Conciergeries Airbnb",
-    icon: Key,
-    besoins: "Interventions d'urgence entre deux locations.",
-    solutions: "Service prioritaire, réparation express, compte-rendu digital immédiat.",
-    benefices: "Avis voyageurs préservés, rentabilité optimisée.",
-  },
-  {
-    title: "Collectivités & Secteur Public",
-    icon: Landmark,
-    besoins: "Entretien des bâtiments communaux, mise aux normes des ERP, interventions d'urgence.",
-    solutions: "Partenariat de confiance, respect strict des procédures, astreinte technique dédiée.",
-    benefices: "Maîtrise des budgets, sécurité du public garantie, pérennité des infrastructures.",
-  },
-];
-
-export default function ClientsPage() {
+export default function Clients() {
   return (
     <>
-      <div className="bg-primary text-white py-16 md:py-24">
-        <div className="container mx-auto px-4 md:px-6 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold font-heading mb-6">Ils nous font confiance</h1>
-          <p className="text-lg text-primary-foreground/80 max-w-2xl mx-auto">
-            À chaque secteur ses exigences. DÉPANNAGE 49 adapte ses process et ses interventions à la réalité de votre quotidien.
+      <section className="bg-primary text-white py-14 px-5">
+        <div className="max-w-5xl mx-auto space-y-5">
+          <p className="text-orange-300 uppercase tracking-widest text-sm font-bold">
+            Nos clients · Professionnels
           </p>
-        </div>
-      </div>
-
-      <section className="py-20">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="space-y-12">
-            {clients.map((client, idx) => (
-              <div key={idx} className="bg-white rounded-3xl p-8 md:p-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 flex flex-col md:flex-row gap-8 items-start">
-                <div className="bg-secondary/10 p-5 rounded-2xl shrink-0 text-secondary">
-                  <client.icon className="h-10 w-10" />
-                </div>
-                <div className="flex-1">
-                  <h2 className="text-2xl md:text-3xl font-bold font-heading text-primary mb-6">{client.title}</h2>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="bg-primary text-white rounded-xl p-5 shadow-md transition-transform hover:-translate-y-1">
-                      <h3 className="font-semibold mb-2 flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-red-400"></span>
-                        Vos Besoins
-                      </h3>
-                      <p className="text-white/80 text-sm leading-relaxed">{client.besoins}</p>
-                    </div>
-                    <div className="bg-primary text-white rounded-xl p-5 shadow-md transition-transform hover:-translate-y-1">
-                      <h3 className="font-semibold mb-2 flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-secondary"></span>
-                        Nos Solutions
-                      </h3>
-                      <p className="text-white/80 text-sm leading-relaxed">{client.solutions}</p>
-                    </div>
-                    <div className="bg-primary text-white rounded-xl p-5 shadow-md transition-transform hover:-translate-y-1">
-                      <h3 className="font-semibold mb-2 flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-green-400"></span>
-                        Bénéfices
-                      </h3>
-                      <p className="text-white/80 text-sm leading-relaxed">{client.benefices}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <h1 className="text-4xl md:text-5xl font-bold max-w-3xl">
+            Un interlocuteur pour entretenir vos logements et locaux à Angers et
+            dans le 49
+          </h1>
+          <p className="text-lg max-w-2xl">
+            Une remise en état entre deux locations ou des passages réguliers ?
+            Regroupez vos besoins par site pour préparer un devis détaillé.
+          </p>
+          <a
+            href="#partenariat"
+            className="inline-block bg-secondary text-primary p-4 rounded-xl font-bold"
+          >
+            Demander un partenariat
+          </a>
         </div>
       </section>
-
-      <ContactCTA />
+      <div className="max-w-5xl mx-auto px-5 py-12 grid gap-8 md:grid-cols-2">
+        {[
+          [
+            "Conciergeries",
+            "Avant la prochaine arrivée, listez les poignées à resserrer, le mobilier à réparer et les petites fuites à examiner. Indiquez la fenêtre entre les séjours.",
+          ],
+          [
+            "Agences immobilières",
+            "Après l’état des lieux, regroupez montage de meubles, fixation de TV et réparations par logement. Précisez qui valide les travaux.",
+          ],
+          [
+            "Syndics",
+            "Pour une poignée dans les parties communes ou un éclairage à vérifier, indiquez le bâtiment, l’étage et les conditions d’accès.",
+          ],
+          [
+            "Commerces",
+            "Signalez les fixations, le mobilier ou les petites interventions de plomberie ou d’électricité à étudier, avec vos contraintes d’ouverture.",
+          ],
+        ].map(([name, detail]) => (
+          <section key={name}>
+            <h2 className="font-bold text-2xl text-primary mb-2">{name}</h2>
+            <p className="leading-relaxed text-slate-700">{detail}</p>
+          </section>
+        ))}
+      </div>
+      <section id="partenariat" className="scroll-mt-24 bg-slate-50 py-12 px-4">
+        <div className="max-w-2xl mx-auto">
+          <h2 className="text-primary text-3xl font-bold">
+            Demander un partenariat
+          </h2>
+          <p className="my-5">
+            Indiquez les zones et la fréquence souhaitées. Le périmètre
+            technique, le calendrier et les modalités de suivi, y compris un
+            éventuel compte rendu photo autorisé, sont à convenir avant
+            intervention.
+          </p>
+          <QuoteForm source="contact" professional />
+          <p className="mt-6">
+            Particulier ?{" "}
+            <Link className="underline" href="/contact">
+              Demander un devis ponctuel
+            </Link>
+          </p>
+        </div>
+      </section>
     </>
   );
 }

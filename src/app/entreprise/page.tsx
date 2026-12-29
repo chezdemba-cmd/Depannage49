@@ -17,7 +17,7 @@ const valeurs = [
   },
   {
     title: "Excellence technique",
-    description: "Une maîtrise parfaite de nos différents métiers, garantie par des techniciens formés et certifiés.",
+    description: "Un interlocuteur pour préciser les travaux et les contraintes de votre site.",
     icon: Target,
   },
   {

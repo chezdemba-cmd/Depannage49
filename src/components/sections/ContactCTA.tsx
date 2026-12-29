@@ -27,13 +27,13 @@ export function ContactCTA() {
               Besoin d&apos;une intervention rapide ?
             </h2>
             <p className="text-lg text-primary-foreground/90 max-w-2xl mx-auto mb-10 leading-relaxed">
-              Nos équipes sont prêtes à intervenir dans tout le <span className="whitespace-nowrap">Maine-et-Loire</span>. Demandez votre devis gratuit dès maintenant.
+              Précisez la commune et les travaux à prévoir pour obtenir un devis sur mesure.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
               <a 
                 href="#devis"
-                className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto h-14 px-8 text-lg bg-secondary hover:bg-secondary/90 text-white shadow-lg shadow-secondary/25")}
+                className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto h-14 px-8 text-lg bg-secondary hover:bg-orange-300 text-primary shadow-lg shadow-secondary/25")}
               >
                 <Calendar className="mr-2 h-5 w-5" />
                 Demander un devis
@@ -48,7 +48,7 @@ export function ContactCTA() {
             </div>
             
             <p className="text-sm text-primary-foreground/60 mt-8">
-              Intervention en urgence possible 24h/24 et 7j/7
+              Disponibilité à confirmer par téléphone
             </p>
           </motion.div>
         </div>

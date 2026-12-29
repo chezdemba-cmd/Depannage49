@@ -63,7 +63,7 @@ export default function RootLayout({
                 addressCountry: 'FR',
               },
               areaServed: 'Maine-et-Loire',
-              priceRange: '€€',
+              description: 'Dépannage, petits travaux et maintenance à Angers et dans le Maine-et-Loire',
             }),
           }}
         />
@@ -72,6 +72,7 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
+        <nav aria-label="Contact rapide" className="md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-3 text-center font-semibold text-sm text-white bg-primary pb-[env(safe-area-inset-bottom)]"><a href="tel:+33759046370" className="py-4 bg-secondary text-primary">Appeler</a><a href="#devis" className="py-4">Devis</a><a className="py-4 border-l border-white/30" href="https://wa.me/33759046370">WhatsApp</a></nav>
         <QuoteModal />
       </body>
     </html>

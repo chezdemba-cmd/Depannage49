@@ -122,3 +122,16 @@
     @apply scroll-smooth;
   }
 }
+
+html { scroll-padding-block: 6rem 5rem; }
+body { overflow-wrap: anywhere; }
+body:has(header [role="dialog"]) { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+@media (width < 48rem) {
+  body { padding-bottom: calc(3.5rem + env(safe-area-inset-bottom)); }
+  body:has(input:focus, textarea:focus, select:focus) nav[aria-label="Contact rapide"] { display:none; }
+  form :is(input,textarea,select) { font-size: 1rem; }
+  a[data-slot="button"],button[data-slot="button"] { white-space: normal; padding-inline: .75rem; }
+}

@@ -125,7 +125,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                 <div className="p-8">
                   <h3 className="text-xl font-bold font-heading text-primary mb-4">Besoin d&apos;un devis ?</h3>
                   <p className="text-slate-600 mb-6 text-sm">
-                    Obtenez une estimation rapide et gratuite pour vos travaux de {service.title.toLowerCase()}.
+                    Demandez une estimation personnalisée pour vos travaux de {service.title.toLowerCase()}.
                   </p>
                   <a href="#devis" className="flex items-center justify-center w-full py-3 px-4 bg-secondary text-white rounded-lg font-medium hover:bg-secondary/90 transition-colors mb-3">
                     Demander un devis

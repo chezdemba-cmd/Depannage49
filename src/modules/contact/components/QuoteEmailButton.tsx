@@ -33,7 +33,7 @@ export function QuoteEmailButton({ disabled = false }: { disabled?: boolean }) {
         Envoyer par e-mail
       </Button>
       <p className="text-sm leading-5 text-slate-600">
-        Vérifiez et envoyez le brouillon dans votre messagerie.
+        Vérifiez le brouillon dans votre messagerie et ajoutez votre photo avant l’envoi si nécessaire.
       </p>
       {longMessage && (
         <label className="block text-left text-sm text-slate-700">

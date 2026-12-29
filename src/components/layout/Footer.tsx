@@ -130,7 +130,7 @@ export function Footer() {
                     <Phone className="h-5 w-5 text-secondary group-hover:text-white" />
                   </div>
                   <div>
-                    <p className="text-xs text-primary-foreground/60 uppercase font-semibold">Urgences 24/7</p>
+                    <p className="text-xs text-primary-foreground/60 uppercase font-semibold">Urgences sur appel</p>
                     <p className="text-lg font-bold text-white">07 59 04 63 70</p>
                   </div>
                 </a>
