@@ -5,6 +5,9 @@ import { useId, useRef, useState } from "react";
 import { photoLimit } from "../fields";
 import styles from "./quote.module.css";
 
+// Budget de transfert mobile, indépendant de la limite de sécurité de l’API.
+const targetBytes = 250_000;
+
 async function prepareImage(file: File) {
   if (!["image/jpeg", "image/png"].includes(file.type) || !file.size || file.size > 10_000_000)
     throw new Error("Choisissez une photo JPEG ou PNG de 10 Mo maximum.");
@@ -21,13 +24,21 @@ async function prepareImage(file: File) {
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     }
-    let output = file;
-    if (file.size > photoLimit || bitmap.width * bitmap.height > 25_000_000) {
-      paint(1600);
-      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", 0.84));
-      if (!blob || blob.size > photoLimit) throw new Error();
-      output = new File([blob], "photo.jpg", { type: "image/jpeg" });
+    const mustResize = file.size > photoLimit || bitmap.width * bitmap.height > 25_000_000;
+    let output: File | null = mustResize ? null : file;
+    if (mustResize || file.size > targetBytes) {
+      // Repartir du bitmap original pour éviter de recomprimer la première passe.
+      for (const [edge, quality] of [[1600, 0.80], [1280, 0.75]] as const) {
+        paint(edge);
+        const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", quality));
+        if (blob?.size && blob.type === "image/jpeg" && blob.size <= photoLimit &&
+            (!output || blob.size < output.size)) {
+          output = new File([blob], "photo.jpg", { type: "image/jpeg" });
+        }
+        if (output && output.size <= targetBytes) break;
+      }
     }
+    if (!output) throw new Error();
     paint(140);
     return { file: output, preview: canvas.toDataURL("image/jpeg", 0.8), resized: output !== file };
   } finally {

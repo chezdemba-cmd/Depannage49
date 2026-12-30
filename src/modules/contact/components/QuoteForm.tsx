@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, useId, type FormEvent, type InputHTMLAttributes } from "react";
+import { preconnect } from "react-dom";
 import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, Check, CheckCircle2, ChevronDown, Clock3, Home, LoaderCircle, MapPin, MessageCircle, Pencil, Phone, Send, Zap } from "lucide-react";
 import { QuoteEmailButton } from "./QuoteEmailButton";
 import { PhotoField } from "./PhotoField";
@@ -86,6 +87,8 @@ async function submitOnline(
   )
     return "photo";
   data.set("source", source);
+  // Préparer la connexion externe pendant le contrôle du JPEG, seulement après le clic.
+  if (photo instanceof File && photo.size) preconnect("https://formsubmit.co");
   const timer = setTimeout(onSlow, 10000);
   try {
     const r = await fetch("/api/devis", {
@@ -341,13 +344,15 @@ export function QuoteForm({
             <ArrowLeft size={20} /><span>Retour</span>
           </button>}
           <button type="submit" className={styles.next} disabled={sending || !ready || preparing}>
-            {sending ? <><LoaderCircle className="animate-spin" size={18} /> Envoi en cours…</> :
+            {sending ? <><LoaderCircle className="animate-spin" size={18} />
+              {status === "handoff" ? "Ouverture de FormSubmit…" : photo ? "Vérification de la photo…" : "Envoi en cours…"}
+            </> :
               step < 2 ? <>Continuer <ArrowRight size={20} /></> :
                 <>{status === "unconfirmed" ? "Réessayer l’envoi" : "Envoyer ma demande"} <Send aria-hidden="true" size={17} /></>}
           </button>
         </div>
       </fieldset>
-      {status === "handoff" && <p className={styles.notice} role="status">Terminez la vérification sur FormSubmit pour envoyer votre photo.</p>}
+      {status === "handoff" && <p className={styles.notice} role="status">Photo prête. Gardez cette page ouverte et terminez la vérification sur FormSubmit si elle apparaît. Ne renvoyez pas le formulaire.</p>}
       {status === "slow" && <p role="status" className={styles.notice}>L’envoi peut prendre jusqu’à 3 minutes. Gardez cette page ouverte sans renvoyer votre demande.</p>}
       {["busy", "invalid", "unconfirmed"].includes(status) &&
         <p ref={notice} tabIndex={-1} role="alert" className={styles.notice}>
