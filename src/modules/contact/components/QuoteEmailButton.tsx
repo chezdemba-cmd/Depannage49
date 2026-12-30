@@ -5,11 +5,11 @@ import { Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { prepareQuoteEmail, quoteAddress } from "../quoteEmail";
 
-export function QuoteEmailButton({ disabled = false }: { disabled?: boolean }) {
+export function QuoteEmailButton({ disabled = false, validate }: { disabled?: boolean; validate?: (data: FormData) => boolean }) {
   const [longMessage, setLongMessage] = useState("");
 
   function openDraft(form: HTMLFormElement | null) {
-    if (!form?.reportValidity()) return;
+    if (!form || (validate ? !validate(new FormData(form)) : !form.reportValidity())) return;
 
     const service = form.elements.namedItem("Service concerné");
     const label = service instanceof HTMLSelectElement ? service.selectedOptions[0]?.text : undefined;

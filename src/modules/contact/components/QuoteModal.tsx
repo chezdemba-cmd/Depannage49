@@ -9,14 +9,25 @@ const FOCUSABLE_SELECTOR =
 
 export function QuoteModal() {
   const [isOpen, setIsOpen] = useState(false);
+  const [started, setStarted] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
+    function showInlineForm() {
+      const inline = document.getElementById("demande-devis") ?? document.getElementById("partenariat");
+      if (!inline) return false;
+      const title = inline.querySelector<HTMLElement>("form h3, [role=status]");
+      (title ?? inline).scrollIntoView({ block: "start" });
+      title?.focus({ preventScroll: true });
+      return true;
+    }
     const handleHashChange = () => {
       if (window.location.hash === "#devis") {
+        if (showInlineForm()) return;
         if (!panelRef.current && !lastFocusedRef.current)
           lastFocusedRef.current = document.activeElement as HTMLElement;
+        setStarted(true);
         setIsOpen(true);
         document.body.style.overflow = "hidden"; // Prevent scrolling behind modal
       } else {
@@ -33,8 +44,13 @@ export function QuoteModal() {
     const handleClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       const link = target.closest("a");
-      if (link && link.getAttribute("href")?.includes("#devis")) {
+      if (link && link.getAttribute("href") === "#devis" && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+        if (showInlineForm()) {
+          e.preventDefault();
+          return;
+        }
         lastFocusedRef.current = link;
+        setStarted(true);
         setIsOpen(true);
         document.body.style.overflow = "hidden";
       }
@@ -57,7 +73,8 @@ export function QuoteModal() {
     if (!isOpen) return;
 
     const panel = panelRef.current;
-    const controls = () => panel?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+    const controls = () => Array.from(panel?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR + ", summary") ?? [])
+      .filter(el => el.getClientRects().length && el.tabIndex >= 0);
     controls()?.[0]?.focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -84,33 +101,29 @@ export function QuoteModal() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!started) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+    <div hidden={!isOpen} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-2 sm:p-5 animate-in fade-in duration-200">
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="quote-modal-title"
-        className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden relative max-h-[90vh] flex flex-col animate-in zoom-in-95 duration-200"
+        className="bg-white rounded-3xl w-full max-w-[610px] shadow-2xl overflow-hidden relative max-h-[96dvh] flex flex-col animate-in zoom-in-95 duration-200"
       >
-        <div className="flex items-center justify-between gap-2 px-4 py-3 md:px-10 border-b">
-          <h2 id="quote-modal-title" className="text-2xl font-bold font-heading text-primary">Demande de devis</h2>
+        <div className="flex items-center justify-between gap-2 pl-5 pr-3 py-2 sm:pl-9 bg-primary text-white">
+          <h2 id="quote-modal-title" className="text-base sm:text-lg font-bold font-heading"><span className="text-orange-300">Mon devis</span> · Dépannage 49</h2>
           <button
             onClick={closeModal}
             aria-label="Fermer"
-            className="shrink-0 p-2 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-600 transition-colors"
+            className="shrink-0 p-2 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors"
           >
             <X className="w-6 h-6" />
           </button>
         </div>
 
-        <div className="p-4 md:p-10 overflow-y-auto min-w-0 scroll-pt-16">
-          <p className="text-slate-500 mb-8">
-            Remplissez les champs puis choisissez l’envoi en ligne ou par e-mail.
-          </p>
-
+        <div className="overflow-y-auto overscroll-contain min-w-0">
           <QuoteForm source="devis" />
         </div>
       </div>

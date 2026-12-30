@@ -1,20 +1,42 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, useId, type FormEvent, type InputHTMLAttributes } from "react";
+import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, Check, CheckCircle2, ChevronDown, Clock3, Home, LoaderCircle, MapPin, MessageCircle, Pencil, Phone, Send, Zap } from "lucide-react";
 import { QuoteEmailButton } from "./QuoteEmailButton";
+import { PhotoField } from "./PhotoField";
+import { ServiceArt } from "./ServiceArt";
+import styles from "./quote.module.css";
 import { quoteAddress } from "../quoteEmail";
-import {
-  services,
-  profiles,
-  urgency,
-  photoLimit,
-  type QuoteSource,
-  type QuoteResult,
-} from "../fields";
+import { services, profiles, urgency, photoLimit, type QuoteSource, type QuoteResult } from "../fields";
+import { validateQuote } from "../validation";
+
+type Errors = Record<string, string>;
+type Status = "idle" | "sending" | "slow" | "handoff" | QuoteResult;
+const serviceKey = "Service concerné";
+const placeKey = "Commune ou adresse";
+const pages = ["Besoin", "Intervention", "Contact"];
+const questions = ["De quoi avez-vous besoin ?", "Parlez-nous du problème", "Comment vous joindre ?"];
+const examples: Record<string, string> = {
+  "Plomberie": "Une fuite sous l’évier depuis ce matin…",
+  "Électricité": "Le disjoncteur saute quand j’allume le four…",
+  "Montage et fixations": "Je voudrais fixer une étagère sur un mur en plâtre…",
+  "Réparation de mobilier": "La porte de mon placard ne ferme plus…",
+  "Maintenance locative": "Je cherche un suivi régulier pour mes logements…",
+  "Chauffage / Climatisation": "Un radiateur reste froid malgré la purge…",
+  "Serrurerie": "La clé tourne difficilement dans la serrure…",
+  "Vitrerie": "Le double vitrage de ma fenêtre est fissuré…",
+};
+const groupFor = (key: string) => key === serviceKey ? 0 :
+  [placeKey, "Urgence", "Message", "photo"].includes(key) ? 1 : 2;
+
+function Field({ label, error, ...props }: InputHTMLAttributes<HTMLInputElement> & {label: string; error?: string}) {
+  const id = useId();
+  return <label className={styles.label}>
+    {label}
+    <input required maxLength={180} {...props} aria-invalid={!!error} aria-describedby={error ? id : undefined} />
+    {error && <span className={styles.error} id={id}>{error}</span>}
+  </label>;
+}
 
 function submitPhoto(prepared: FormData) {
   const file = prepared.get("attachment");
@@ -53,6 +75,7 @@ async function submitOnline(
   data: FormData,
   source: QuoteSource,
   onSlow: () => void,
+  onInvalid: (errors: Errors) => void,
 ): Promise<QuoteResult | "handoff"> {
   const photo = data.get("photo");
   if (
@@ -77,7 +100,10 @@ async function submitOnline(
       submitPhoto(await r.formData());
       return "handoff";
     }
-    const { result } = await r.json();
+    if (r.status === 413) return "photo";
+    if (r.status === 429) return "busy";
+    const { result, errors } = await r.json();
+    if (result === "invalid" && errors && typeof errors === "object") onInvalid(errors);
     if (r.ok && result === "accepted") return "accepted";
     if (["invalid", "photo", "busy"].includes(result)) return result;
     return "unconfirmed";
@@ -99,15 +125,24 @@ export function QuoteForm({
   source: QuoteSource;
   professional?: boolean;
 }) {
+  const [step, setStep] = useState(0);
+  const [service, setService] = useState("");
   const [pro, setPro] = useState(professional);
-  const prefix = source === "devis" ? "modal-" : "";
-  const [status, setStatus] = useState<
-    "idle" | "sending" | "slow" | "handoff" | QuoteResult
-  >("idle");
+  const [when, setWhen] = useState(urgency[0]);
+  const [place, setPlace] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+  const [status, setStatus] = useState<Status>("idle");
   const ready = useSyncExternalStore(subscribe, inBrowser, onServer);
   const pending = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const notice = useRef<HTMLParagraphElement>(null);
+  const id = useId();
   const sending = status === "sending" || status === "slow" || status === "handoff";
+  const done = status === "accepted";
+
   useEffect(() => {
     if (status !== "handoff") return;
     const reset = () => setStatus("unconfirmed");
@@ -121,29 +156,78 @@ export function QuoteForm({
     };
   }, [status]);
   useEffect(() => {
-    if (!sending && status !== "idle") notice.current?.focus();
+    if (!sending && status !== "idle" && status !== "photo") notice.current?.focus();
   }, [status, sending]);
+
+
+  const [focusRequest, requestFocus] = useState<{field?: string} | null>(null);
+  function move(next: number, field?: string) {
+    setStep(next);
+    requestFocus({field});
+  }
+
+  useLayoutEffect(() => {
+    if (!focusRequest) return;
+    const inputs = formRef.current?.querySelectorAll<HTMLElement>("[name]");
+    const problem = Array.from(inputs ?? []).find(el => el.getAttribute("name") === focusRequest.field);
+    const target = problem || heading.current;
+    target?.focus({ preventScroll: true });
+    const region = problem?.closest("label") || (problem ? target : formRef.current);
+    region?.scrollIntoView({ block: problem ? "center" : "start", behavior: "instant" });
+  }, [focusRequest]);
+
+  function showProblems(issues: Errors, through: number) {
+    const keys = Object.keys(issues).filter(k => groupFor(k) <= through);
+    const first = Array.from(formRef.current?.querySelectorAll<HTMLElement>("[name]") ?? [])
+      .map(el => el.getAttribute("name") || "").find(k => keys.includes(k));
+    setErrors({ ...Object.fromEntries(keys.map(k => [k, issues[k]])), ...(issues.photo && {photo: issues.photo}) });
+    if (first) move(groupFor(first), first);
+    return !keys.length;
+  }
+
+  function check(data: FormData) {
+    const issues = validateQuote(data).errors;
+    if (errors.photo) issues.photo = errors.photo;
+    return showProblems(issues, step);
+  }
+
+  function changed(name: string) {
+    if (pending.current) return;
+    if (status !== "idle") setStatus("idle");
+    setErrors(prev => {
+      if (!(name in prev)) return prev;
+      const next = { ...prev };
+      delete next[name];
+      return next;
+    });
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!ready || pending.current || sending || status === "accepted") return;
+    if (!ready || pending.current || sending || done || preparing) return;
     const form = event.currentTarget;
     const data = new FormData(form);
-    for (const control of form.elements) {
-      if ((control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement)
-          && control.required && !control.value.trim()) {
-        control.setCustomValidity("Renseignez ce champ avec du texte.");
-        control.reportValidity();
-        return;
-      }
+    if (!check(data)) return;
+    if (step < 2) {
+      move(step + 1);
+      return;
     }
+    data.delete("photo");
+    if (photo) data.set("photo", photo, "photo" + (photo.type === "image/png" ? ".png" : ".jpg"));
     pending.current = true;
     setStatus("sending");
     try {
-      const result = await submitOnline(data, source, () => setStatus("slow"));
+      const result = await submitOnline(data, source, () => setStatus("slow"), issues => showProblems(issues, 2));
       if (result === "accepted") {
         form.reset();
+        setPhoto(null);
+        setPlace("");
+        setService("");
+        setWhen(urgency[0]);
         setPro(professional);
+      }
+      if (result === "photo") {
+        showProblems({ photo: "Retirez ou remplacez cette photo. Le serveur n’a pas pu la lire." }, 2);
       }
       setStatus(result);
     } finally {
@@ -151,280 +235,135 @@ export function QuoteForm({
     }
   }
 
+  if (done) return (
+    <div className={styles.success}>
+      <CheckCircle2 aria-hidden="true" size={48} />
+      <h3>Merci pour votre demande !</h3>
+      <p tabIndex={-1} ref={notice} role="status">Le service d’envoi a accepté votre demande. Notre équipe pourra vous confirmer sa réception.</p>
+      <a href="tel:+33759046370">Appeler le 07 59 04 63 70</a>
+      <button type="button" onClick={() => { setStatus("idle"); move(0); }}>Faire une autre demande</button>
+    </div>
+  );
+
   return (
-    <form
-      action="/api/devis"
-      encType="multipart/form-data"
-      method="POST"
-      onSubmit={submit}
-      onInput={(event) => {
-        const input = event.target;
-        if (input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)
-          input.setCustomValidity("");
-        if (!pending.current && status !== "idle") setStatus("idle");
-      }}
-      className="space-y-5"
-    >
-      <input
-        type="text"
-        name="_honey"
-        tabIndex={-1}
-        maxLength={180}
-        autoComplete="off"
-        hidden
-      />
-
-      <fieldset disabled={sending} className="min-w-0 space-y-5">
-        <p className="text-sm text-slate-600">
-          Tous les champs sont obligatoires sauf la photo. En urgence,{" "}
-          <a className="underline" href="tel:+33759046370">
-            appelez pour vérifier les disponibilités
-          </a>
-          .
-        </p>
-        <div className="grid gap-5 md:grid-cols-2">
-          <label>
-            Vous êtes
-            <select
-              className="block border rounded-md w-full p-2"
-              name="Profil"
-              disabled={!ready}
-              value={profiles[Number(pro)]}
-              onChange={(e) => setPro(e.target.value === "Professionnel")}
-            >
-              {profiles.map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Urgence
-            <select
-              className="block border rounded-md w-full p-2"
-              name="Urgence"
-            >
-              {urgency.map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
-          <label className="md:col-span-2">
-            Commune ou adresse d’intervention{pro ? " · zones souhaitées" : ""}
-            <Input
-              required
-              maxLength={180}
-              name="Commune ou adresse"
-              placeholder="Angers, quartier ou communes"
-            />
-          </label>
-          {pro && (
-            <>
-              <label className="md:col-span-2">
-                Nom de l’entreprise ou de l’organisme
-                <Input name="Entreprise" autoComplete="organization" required maxLength={180} />
-              </label>
-              <label>
-                Nombre de logements ou sites
-                <Input
-                  type="number"
-                  min={1}
-                  max={999999}
-                  required
-                  name="Logements ou sites"
-                />
-              </label>
-              <label>
-                Fréquence souhaitée
-                <Input
-                  required
-                  maxLength={180}
-                  name="Fréquence"
-                  placeholder="Mensuelle, à la demande…"
-                />
-              </label>
-            </>
-          )}
-          <div className="space-y-2">
-            <Label htmlFor={prefix + "firstname"}>Prénom</Label>
-            <Input
-              id={prefix + "firstname"}
-              name="Prénom"
-              maxLength={180}
-              autoComplete="given-name"
-              placeholder="Jean"
-              required
-            />
+    <form className={styles.form} ref={formRef} action="/api/devis" method="POST" encType="multipart/form-data"
+      noValidate onSubmit={submit}
+      onInput={e => changed((e.target as HTMLInputElement).name)}>
+      <input type="text" name="_honey" tabIndex={-1} maxLength={180} autoComplete="off" hidden />
+      <ol className={styles.steps} aria-label="Étapes du devis">
+        {pages.map((title, i) => <li key={title} aria-current={step === i ? "step" : undefined} data-active={i <= step}>
+          <span>{i < step ? <Check size={14} strokeWidth={3} /> : i + 1}</span>{title}
+        </li>)}
+      </ol>
+      <h3 className={styles.title} ref={heading} tabIndex={-1}>
+        <span className="sr-only">Étape {step + 1} sur 3. </span>{questions[step]}
+      </h3>
+      <fieldset disabled={sending || !ready} className={styles.fields}>
+        <div hidden={step !== 0} className={styles.page}>
+          <div className={styles.tiles} role="radiogroup" aria-label="Service concerné" aria-required="true">
+            {services.map(name => <label key={name}>
+              <input type="radio" name={serviceKey} className="sr-only" required value={name}
+                checked={service === name} onChange={() => { setService(name); changed(serviceKey); }}
+                aria-describedby={errors[serviceKey] ? id + "service" : undefined} />
+              <ServiceArt name={name} />
+              <span>{name === "Chauffage / Climatisation" ? "Chauffage et clim" : name === "Réparation de mobilier" ? "Réparation mobilier" : name}</span>
+              {service === name && <i><Check size={14} strokeWidth={3} /></i>}
+            </label>)}
           </div>
-          <div className="space-y-2">
-            <Label htmlFor={prefix + "lastname"}>Nom</Label>
-            <Input
-              id={prefix + "lastname"}
-              name="Nom"
-              maxLength={180}
-              autoComplete="family-name"
-              placeholder="Dupont"
-              required
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor={prefix + "email"}>E-mail</Label>
-            <Input
-              id={prefix + "email"}
-              name="email"
-              type="email"
-              pattern={"[^\\s@]+@[^\\s@]+\\.[^\\s@]+"}
-              maxLength={180}
-              autoComplete="email"
-              placeholder="jean.dupont@email.com"
-              required
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor={prefix + "phone"}>Téléphone</Label>
-            <Input
-              id={prefix + "phone"}
-              name="Téléphone"
-              type="tel"
-              pattern={"[+]?(?:[ .\\(\\)\\-]*[0-9]){8,15}[ .\\(\\)\\-]*"}
-              title="8 à 15 chiffres, avec ou sans indicatif, espaces, points, tirets ou parenthèses"
-              maxLength={180}
-              autoComplete="tel"
-              placeholder="07 59 04 63 70"
-              required
-            />
-          </div>
+          {errors[serviceKey] && <p className={styles.error} role="alert" id={id + "service"}>{errors[serviceKey]}</p>}
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor={prefix + "service"}>Type de demande</Label>
-          <select
-            id={prefix + "service"}
-            name="Service concerné"
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            required
-            defaultValue=""
-          >
-            <option value="" disabled>
-              Sélectionnez un domaine
-            </option>
-            {services.map((service) => (
-              <option key={service} value={service}>
-                {service}
-              </option>
-            ))}
-          </select>
+        <div hidden={step !== 1} className={styles.page}>
+          <Field label="Commune ou adresse d’intervention" name={placeKey} autoComplete="address-level2"
+            value={place} onChange={e => setPlace(e.target.value)} placeholder="Ex. Angers, quartier Lafayette" error={errors[placeKey]} />
+          <fieldset>
+            <legend className={styles.legend}>Quand intervenir ?</legend>
+            <div className={styles.choices}>
+              {urgency.map((name, i) => {
+                const Icon = [CalendarDays, Zap, Clock3][i];
+                return <label key={name}>
+                  <input type="radio" name="Urgence" value={name} checked={when === name}
+                    className="sr-only" onChange={() => setWhen(name)} />
+                  <Icon aria-hidden="true" size={17} />{name}
+                </label>;
+              })}
+            </div>
+            {when === "Urgent" && <a className={styles.urgent} href="tel:+33759046370"><Phone size={15} /> Vérifier la disponibilité au 07 59 04 63 70</a>}
+          </fieldset>
+          <label className={styles.label}>Que faut-il faire ?
+            <textarea required name="Message" maxLength={3000} rows={3}
+              placeholder={examples[service] || "Décrivez le problème et ce que vous souhaitez faire…"}
+              aria-invalid={!!errors.Message} aria-describedby={errors.Message ? id + "message" : undefined} />
+            {errors.Message && <span className={styles.error} id={id + "message"}>{errors.Message}</span>}
+          </label>
+          <PhotoField error={errors.photo} onChange={(file, busy, problem) => {
+            setPhoto(file);
+            setPreparing(busy);
+            if (problem) setErrors(prev => ({ ...prev, photo: problem }));
+            else changed("photo");
+          }} />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor={prefix + "message"}>Votre message</Label>
-          <Textarea
-            id={prefix + "message"}
-            name="Message"
-            maxLength={3000}
-            placeholder="Décrivez votre problème ou votre projet avec le plus de détails possible…"
-            className={source === "devis" ? "min-h-[120px]" : "min-h-[150px]"}
-            required
-          />
+        <div hidden={step !== 2} className={styles.page}>
+          <div className={styles.summary}>
+            <MapPin aria-hidden="true" size={19} />
+            <span><strong>{service} · {when}</strong><br />{place}{photo && " · 1 photo"}</span>
+            <button type="button" onClick={() => move(1)} aria-label="Modifier l’intervention"><Pencil size={17} /></button>
+          </div>
+          <div className={styles.choices} role="radiogroup" aria-label="Vous êtes">
+            {profiles.map((name, i) => <label key={name}>
+              <input type="radio" name="Profil" value={name} checked={pro === !!i} className="sr-only"
+                onChange={() => { setPro(!!i); setErrors({}); }} />
+              {i ? <BriefcaseBusiness aria-hidden="true" size={18} /> : <Home aria-hidden="true" size={18} />}{name}
+            </label>)}
+          </div>
+          <fieldset hidden={!pro} disabled={!pro} className={styles.company}>
+            <Field label="Entreprise ou organisme" name="Entreprise" autoComplete="organization" error={errors.Entreprise} />
+            <div className={styles.pair}>
+              <Field label="Logements ou sites" name="Logements ou sites" type="number" inputMode="numeric"
+                min={1} max={999999} placeholder="Ex. 3" error={errors["Logements ou sites"]} />
+              <Field label="Fréquence" name="Fréquence" placeholder="Ex. Ponctuelle" error={errors.Fréquence} />
+            </div>
+          </fieldset>
+          <div className={styles.pair}>
+            <Field name="Prénom" label="Prénom" autoComplete="given-name" error={errors.Prénom} />
+            <Field name="Nom" label="Nom" autoComplete="family-name" error={errors.Nom} />
+          </div>
+          <div className={styles.pair}>
+            <Field label="Téléphone" name="Téléphone" type="tel" autoComplete="tel" placeholder="06 00 00 00 00" error={errors.Téléphone} />
+            <Field label="E-mail" name="email" autoComplete="email" type="email" placeholder="vous@exemple.fr" error={errors.email} />
+          </div>
+          <p className={styles.help}>Tous les champs sont requis. Vos coordonnées servent à vous répondre.
+            {photo && " Avec votre photo, vous terminerez l’envoi sur FormSubmit."}</p>
         </div>
-        <label className="block">
-          Photo facultative · JPEG ou PNG, 3 Mo et 25 mégapixels maximum
-          <input
-            className="block w-full text-sm file:bg-slate-100 file:p-2 mt-2"
-            type="file"
-            accept="image/jpeg,image/png"
-            name="photo"
-          />
-        </label>
-        <p className="text-sm">
-          Photo autorisée uniquement, sans visage ni document privé. Avec une photo,
-          vous terminerez l’envoi sur FormSubmit. Par e-mail ou WhatsApp,
-          ajoutez la photo vous-même.
-        </p>
+        <div className={styles.actions}>
+          {step > 0 && <button className={styles.back} type="button" onClick={() => { setStatus("idle"); move(step - 1); }} aria-label="Retour à l’étape précédente">
+            <ArrowLeft size={20} /><span>Retour</span>
+          </button>}
+          <button type="submit" className={styles.next} disabled={sending || !ready || preparing}>
+            {sending ? <><LoaderCircle className="animate-spin" size={18} /> Envoi en cours…</> :
+              step < 2 ? <>Continuer <ArrowRight size={20} /></> :
+                <>{status === "unconfirmed" ? "Réessayer l’envoi" : "Envoyer ma demande"} <Send aria-hidden="true" size={17} /></>}
+          </button>
+        </div>
       </fieldset>
-      {status === "photo" && (
-        <p role="alert" ref={notice} tabIndex={-1}>
-          Retirez la photo ou choisissez un JPEG ou PNG lisible de 3 Mo et 25
-          mégapixels maximum.
-        </p>
-      )}
-      {status === "busy" && (
-        <p role="alert" ref={notice} tabIndex={-1}>
-          Trop de demandes. Patientez une minute ou utilisez le téléphone.
-        </p>
-      )}
-
-      <Button
-        type="submit"
-        disabled={!ready || sending || status === "accepted"}
-        className="h-12 w-full bg-primary text-lg text-white hover:bg-primary/90"
-      >
-        {sending
-          ? "Envoi en cours…"
-          : status === "accepted"
-            ? "Envoi accepté"
-            : status === "unconfirmed"
-              ? "Réessayer l’envoi"
-              : "Envoyer ma demande"}
-      </Button>
-
-      {status === "handoff" && (
-        <p role="status">Ouverture de FormSubmit. Terminez la vérification pour envoyer votre devis avec sa photo.</p>
-      )}
-      {status === "slow" && (
-        <p
-          role="status"
-          className="rounded-lg bg-blue-50 p-3 text-sm text-blue-950"
-        >
-          La confirmation peut prendre jusqu’à 3 minutes. Gardez cette page
-          ouverte sans renvoyer votre demande. En cas d’urgence, appelez le{" "}
-          <a className="font-semibold underline" href="tel:+33759046370">
-            07 59 04 63 70
-          </a>
-          .
-        </p>
-      )}
-
-      {status === "accepted" && (
-        <p
-          ref={notice}
-          tabIndex={-1}
-          role="status"
-          className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900"
-        >
-          Le service d’envoi a accepté votre demande. Sa réception reste à confirmer.
-        </p>
-      )}
-      {status === "invalid" && (
-        <p role="alert" ref={notice} tabIndex={-1} className="text-sm text-red-800">
-          Vérifiez les champs obligatoires, l’adresse e-mail et le téléphone (8
-          à 15 chiffres).
-        </p>
-      )}
-      {status === "unconfirmed" && (
-        <p
-          ref={notice}
-          tabIndex={-1}
-          role="alert"
-          className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950"
-        >
-          Nous n’avons pas reçu de confirmation, mais votre demande a peut-être
-          été transmise. Votre saisie est conservée. Pour éviter un doublon,
-          appelez le{" "}
-          <a className="font-semibold underline" href="tel:+33759046370">
-            07 59 04 63 70
-          </a>{" "}
-          avant de la renvoyer.
-        </p>
-      )}
-      {status !== "accepted" && <QuoteEmailButton disabled={!ready || sending} />}
-      <a
-        className="block underline text-center"
-        href="https://wa.me/33759046370"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Ouvrir WhatsApp pour écrire un message
-      </a>
+      {status === "handoff" && <p className={styles.notice} role="status">Terminez la vérification sur FormSubmit pour envoyer votre photo.</p>}
+      {status === "slow" && <p role="status" className={styles.notice}>L’envoi peut prendre jusqu’à 3 minutes. Gardez cette page ouverte sans renvoyer votre demande.</p>}
+      {["busy", "invalid", "unconfirmed"].includes(status) &&
+        <p ref={notice} tabIndex={-1} role="alert" className={styles.notice}>
+          {status === "busy" ? "Trop de demandes. Patientez une minute ou appelez-nous." :
+            status === "invalid" ? "Vérifiez les champs signalés. Votre saisie est conservée." :
+              <>Envoi non confirmé. Votre saisie est conservée. Pour éviter un doublon, <a href="tel:+33759046370">appelez le 07 59 04 63 70</a> avant de réessayer.</>}
+        </p>}
+      <noscript>Activez JavaScript ou appelez le 07 59 04 63 70 pour demander votre devis.</noscript>
+      {(source === "devis" || professional) && <div className={styles.alternatives}>
+        <a href="tel:+33759046370"><Phone size={15} aria-hidden="true" /> Appeler</a>
+        <a href="https://wa.me/33759046370" target="_blank" rel="noopener noreferrer"><MessageCircle size={16} aria-hidden="true" /> WhatsApp</a>
+      </div>}
+      {step === 2 && <details className={styles.email}>
+        <summary>Préférer un brouillon par e-mail <ChevronDown size={16} /></summary>
+        <QuoteEmailButton disabled={!ready || sending} validate={check} />
+      </details>}
     </form>
   );
 }

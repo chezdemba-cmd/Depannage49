@@ -1,23 +1,9 @@
 import { quoteAddress } from "./quoteEmail";
 
-import {
-  services,
-  profiles,
-  urgency,
-  extra,
-  business,
-  type QuoteSource,
-  type QuoteResult,
-} from "./fields";
+import type { QuoteSource, QuoteResult } from "./fields";
+import { validateQuote } from "./validation";
+
 const api = "https://formsubmit.co/ajax/" + quoteAddress;
-const fields = [
-  "Prénom",
-  "Nom",
-  "email",
-  "Téléphone",
-  "Service concerné",
-  "Message",
-];
 
 export function quoteSubject(source: QuoteSource) {
   return `Nouvelle demande de ${source} - Site Web`;
@@ -29,32 +15,8 @@ export function preparePayload(
   formUrl?: string,
 ): Record<string, string> | "invalid" {
   if (data.get("_honey")) return "invalid";
-  const values: Record<string, string> = {};
-  for (const field of [
-    ...fields,
-    ...extra,
-    ...(data.get("Profil") === "Professionnel" ? business : []),
-  ]) {
-    const value = data.get(field);
-    if (
-      typeof value !== "string" ||
-      !value.trim() ||
-      value.length > (field === "Message" ? 3000 : 180)
-    )
-      return "invalid";
-    values[field] = value.trim();
-  }
-
-  if (
-    !profiles.includes(values.Profil) ||
-    !services.includes(values["Service concerné"]) ||
-    !urgency.includes(values.Urgence) ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email) ||
-    !/^\+?\d{8,15}$/.test(values.Téléphone.replace(/[ .()-]/g, "")) ||
-    (values.Profil === "Professionnel" &&
-      !/^[1-9]\d{0,5}$/.test(values["Logements ou sites"]))
-  )
-    return "invalid";
+  const { values, errors } = validateQuote(data);
+  if (Object.keys(errors).length) return "invalid";
 
   return {
     ...values,

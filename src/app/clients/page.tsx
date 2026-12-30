@@ -66,7 +66,9 @@ export default function Clients() {
             éventuel compte rendu photo autorisé, sont à convenir avant
             intervention.
           </p>
-          <QuoteForm source="contact" professional />
+          <div className="rounded-3xl bg-white border border-slate-200 shadow-lg shadow-slate-200/60">
+            <QuoteForm source="contact" professional />
+          </div>
           <p className="mt-6">
             Particulier ?{" "}
             <Link className="underline" href="/contact">

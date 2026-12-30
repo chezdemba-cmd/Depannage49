@@ -2,6 +2,7 @@ import sharp from "sharp";
 import { siteOrigin } from "@/lib/site";
 import { preparePayload, sendQuote } from "./sendQuote";
 import { photoLimit, type QuoteResult } from "./fields";
+import { validateQuote } from "./validation";
 
 const limit = photoLimit + 64_000;
 const recent: number[] = [];
@@ -54,6 +55,11 @@ export async function handleQuote(req: Request, deliver = fetch) {
   const source = data.get("source");
   if ((source !== "contact" && source !== "devis") || data.get("_honey"))
     return reply("invalid");
+  const { errors } = validateQuote(data);
+  if (Object.keys(errors).length)
+    return Response.json({ result: "invalid", errors }, {
+      status: 400, headers: { "Cache-Control": "no-store" },
+    });
   const files = [...data.values()].filter(
     (v): v is File => typeof v !== "string",
   );

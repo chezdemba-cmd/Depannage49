@@ -1,6 +1,5 @@
-import { MapPin, Phone, Mail, Clock, MessageCircle } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { MapPin, Phone, Mail, Clock, MessageCircle, ArrowUpRight } from "lucide-react";
+import Image from "next/image";
 import { QuoteForm } from "@/modules/contact";
 import type { Metadata } from "next";
 
@@ -12,102 +11,65 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <>
-      <div className="bg-slate-50 py-16 md:py-24 border-b border-slate-200">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="max-w-3xl mx-auto text-center">
-            <h1 className="text-4xl md:text-5xl font-bold font-heading text-primary mb-6">Contactez-nous</h1>
-            <p className="text-lg text-slate-600 leading-relaxed mb-8">
-              Une urgence ? Un projet d&apos;installation ? Remplissez le formulaire ci-dessous ou contactez-nous directement par téléphone ou WhatsApp.
+    <div className="bg-[#f1f5f9] text-primary px-3 sm:px-6 pt-4 sm:pt-10 pb-12">
+      <section className="mx-auto max-w-[1110px] grid lg:grid-cols-[.84fr_1.16fr] bg-white rounded-[26px] shadow-[0_12px_42px_#102e5010] overflow-hidden border border-slate-200">
+        <div className="relative flex flex-col justify-between bg-[#0b2848] text-white">
+          <div className="relative z-10 p-4 sm:p-8 lg:p-10 lg:pb-2">
+            <p className="flex items-center gap-1.5 text-orange-300 font-bold text-[11px] sm:text-xs uppercase tracking-[.12em]">
+              <MapPin size={16} aria-hidden="true" /> <span className="sm:hidden">Angers · 49</span><span className="hidden sm:inline">Angers et Maine-et-Loire</span>
             </p>
-            
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <a 
-                href="tel:+33759046370"
-                className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto h-14 px-8 text-lg bg-secondary hover:bg-orange-300 text-primary shadow-lg")}
-              >
-                <Phone className="mr-2 h-5 w-5" />
-                Urgence : 07 59 04 63 70
+            <h1 className="mt-2 lg:mt-6 text-[25px] leading-[1.07] sm:text-4xl lg:text-[44px] font-bold tracking-[-.04em]">
+              <span className="sm:hidden">Votre devis</span>
+              <span className="hidden sm:inline">Un coup de main<span className="text-[#ffa64b]"> ?</span></span>
+            </h1>
+            <p className="mt-3 text-blue-50 text-base leading-relaxed max-w-sm hidden sm:block">
+              Décrivez votre besoin en trois étapes. Nous vous recontactons pour préparer votre devis.
+            </p>
+            <div className="mt-4 lg:mt-7 hidden md:flex flex-wrap gap-x-5 gap-y-3 lg:flex-col lg:items-start text-sm">
+              <a className="flex items-center gap-2 lg:gap-3 font-semibold" href="tel:+33759046370">
+                <span className="lg:grid lg:place-items-center lg:size-11 lg:rounded-full lg:bg-white/10 text-orange-300">
+                  <Phone size={18} aria-hidden="true" />
+                </span>
+                <span><span className="hidden lg:block text-blue-100 font-normal text-xs mb-0.5">Une urgence ? Appelez-nous</span>
+                <span className="lg:text-xl">07 59 04 63 70</span></span>
               </a>
-              <a 
-                href="https://wa.me/33759046370" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className={cn(buttonVariants({ size: "lg", variant: "outline" }), "w-full sm:w-auto h-14 px-8 text-lg border-[#25D366] text-green-800 hover:bg-green-800 hover:text-white")}
-              >
-                <MessageCircle className="mr-2 h-5 w-5" />
-                WhatsApp
+              <a href="https://wa.me/33759046370" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 lg:gap-3 font-semibold hover:underline">
+                <span className="lg:grid lg:place-items-center lg:size-11 lg:rounded-full lg:bg-white/10 text-emerald-300">
+                  <MessageCircle size={19} aria-hidden="true" />
+                </span>
+                <span><span className="hidden lg:inline">Écrire sur </span>WhatsApp</span> <ArrowUpRight size={15} aria-hidden="true" />
               </a>
             </div>
           </div>
+          <Image unoptimized src="/angers-depannage.svg" alt="" width={520} height={300}
+            className="max-lg:absolute max-lg:bottom-0 max-lg:right-0 max-sm:w-[43%] max-sm:max-w-[146px] sm:max-md:hidden md:max-lg:w-[38%] lg:w-full" />
         </div>
-      </div>
-
-      <section className="py-10 relative">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="flex flex-col lg:flex-row gap-16">
-            
-            {/* Contact Info & Map */}
-            <div className="w-full lg:w-1/2 space-y-10">
-              <div className="grid sm:grid-cols-2 gap-6">
-                <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex gap-4">
-                  <MapPin className="h-8 w-8 text-secondary shrink-0" />
-                  <div>
-                    <h3 className="font-bold text-slate-800 mb-2">Adresse</h3>
-                    <p className="text-slate-600 text-sm">Place Jean Vilar<br/>49000 Angers, France</p>
-                  </div>
-                </div>
-                <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex gap-4">
-                  <Phone className="h-8 w-8 text-secondary shrink-0" />
-                  <div>
-                    <h3 className="font-bold text-slate-800 mb-2">Téléphone</h3>
-                    <p className="text-slate-600 text-sm"><a href="tel:+33759046370">07 59 04 63 70</a></p>
-                  </div>
-                </div>
-                <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex gap-4">
-                  <Mail className="h-8 w-8 text-secondary shrink-0" />
-                  <div>
-                    <h3 className="font-bold text-slate-800 mb-2">Email</h3>
-                    <p className="text-slate-600 text-sm"><a className="break-all" href="mailto:49depannage@gmail.com">49depannage@gmail.com</a></p>
-                  </div>
-                </div>
-                <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex gap-4">
-                  <Clock className="h-8 w-8 text-secondary shrink-0" />
-                  <div>
-                    <h3 className="font-bold text-slate-800 mb-2">Horaires</h3>
-                    <p className="text-slate-600 text-sm">Lun - Sam : 8h00 - 19h00<br/>Dimanche : Urgences sur appel</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Google Maps Embed */}
-              <div className="rounded-2xl overflow-hidden shadow-md border border-slate-200 h-[400px]">
-                <iframe 
-                  src="https://maps.google.com/maps?q=Angers,France&t=&z=13&ie=UTF8&iwloc=&output=embed" 
-                  width="100%" 
-                  height="100%" 
-                  style={{ border: 0 }} 
-                  allowFullScreen={false} 
-                  loading="lazy" 
-                  referrerPolicy="no-referrer-when-downgrade"
-                  title="Localisation DÉPANNAGE 49"
-                ></iframe>
-              </div>
-            </div>
-
-            {/* Form */}
-            <div className="w-full min-w-0 lg:w-1/2 order-first lg:order-last">
-              <div className="bg-white rounded-3xl p-4 md:p-10 shadow-xl border border-slate-100">
-                <h2 className="text-3xl font-bold font-heading text-primary mb-2">Demande de devis en ligne</h2>
-                <p className="text-slate-500 mb-8">Précisez le lieu et la nature de votre demande.</p>
-
-                <QuoteForm source="contact" />
-              </div>
-            </div>
-
-          </div>
+        <div id="demande-devis" className="min-w-0 w-full max-w-[650px] mx-auto self-center">
+          <h2 className="sr-only">Demande de devis en ligne</h2>
+          <QuoteForm source="contact" />
         </div>
       </section>
-    </>
+      <section className="mx-auto max-w-[1110px] mt-8 sm:mt-12 px-2">
+        <h2 className="text-2xl font-bold tracking-tight">Nos coordonnées</h2>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 my-6">
+          <div className="flex gap-3"><MapPin aria-hidden="true" /><div>
+            <h3 className="font-bold mb-1">Adresse</h3>
+            <p className="text-slate-600">Place Jean Vilar<br />49000 Angers, France</p>
+          </div></div>
+          <div className="flex gap-3"><Clock aria-hidden="true" /><div>
+            <h3 className="font-bold mb-1">Horaires</h3>
+            <p className="text-slate-600">Lun - Sam : 8h00 - 19h00<br />Dimanche : Urgences sur appel</p>
+          </div></div>
+          <div className="flex gap-3"><Mail aria-hidden="true" /><div>
+            <h3 className="font-bold mb-1">E-mail</h3>
+            <a className="underline underline-offset-4" href="mailto:49depannage@gmail.com">49depannage@gmail.com</a>
+            <a className="mt-2 block md:hidden font-semibold" href="tel:+33759046370">07 59 04 63 70</a>
+          </div></div>
+        </div>
+        <iframe src="https://maps.google.com/maps?q=Angers,France&t=&z=13&ie=UTF8&iwloc=&output=embed"
+          width="100%" height="300" className="rounded-2xl border border-slate-200" loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade" title="Localisation DÉPANNAGE 49" />
+      </section>
+    </div>
   );
 }
